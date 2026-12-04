@@ -333,18 +333,18 @@ dependencies {
     implementation("io.noties.markwon:ext-latex:4.6.2") {
         exclude group: 'ru.noties', module: 'jlatexmath-android'
     }
-    api project(':jlatexmath')
     implementation 'com.google.android.recaptcha:recaptcha:18.7.1'
 
-    // media3 is consumed from source (see settings.gradle): media3-decoder-ffmpeg is
-    // not published to Maven, yet ffmpeg_jni.cc registers JNI against it at load time.
-    api project(":TMessagesProj_Modules:media3:media-lib-exoplayer")
-    api project(":TMessagesProj_Modules:media3:media-lib-exoplayer-dash")
-    api project(":TMessagesProj_Modules:media3:media-lib-exoplayer-hls")
-    api project(":TMessagesProj_Modules:media3:media-lib-decoder-ffmpeg")
-    api project(":TMessagesProj_Modules:media3:media-lib-session")
-    // 13.4.x: org.webrtc / org.jni_zero 的 Java 侧被上游挪进独立模块
+    // Built from TMessagesProj_Modules/media (included build, see settings.gradle).
+    def media3Version = '1.11.1'
+    api "androidx.media3:media3-exoplayer:$media3Version"
+    api "androidx.media3:media3-exoplayer-dash:$media3Version"
+    api "androidx.media3:media3-exoplayer-hls:$media3Version"
+    api "androidx.media3:media3-decoder-ffmpeg:$media3Version"
+    api "androidx.media3:media3-session:$media3Version"
+    api project(':TMessagesProj_Modules:jlatexmath')
     api project(':TMessagesProj_Modules:webrtc')
+    // 13.4.x: org.webrtc / org.jni_zero 的 Java 侧被上游挪进独立模块
     testImplementation 'junit:junit:4.13.2'
     implementation 'androidx.collection:collection:1.4.2'
 
