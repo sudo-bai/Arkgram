@@ -37,22 +37,25 @@ class TelegramBuildAppPlugin : Plugin<Project> {
         val telegramApp = project.extensions.create("telegramApp", TelegramAppExtension::class.java)
 
         // Only release is built for every flavor; other build types only for afat.
+        // Arkgram 是单模块 app，没有 afat/minApi 风味维度：flavors 为空时不要禁用任何 buildType。
         androidComponents.beforeVariants { variant ->
             val flavors = variant.productFlavors.map { it.second }
-            if (variant.buildType != "release" && "afat" !in flavors) {
+            if (flavors.isNotEmpty() && variant.buildType != "release" && "afat" !in flavors) {
                 variant.enable = false
             }
         }
 
         androidComponents.onVariants { variant ->
-            val flavor = variant.productFlavors.single { it.first == "minApi" }.second
-            val abiVersionCode = ABI_VERSION_CODES[flavor]
-                ?: error("No version code digit for flavor '$flavor' in ${project.path}")
-            val baseVersionCode = project.extensions.getByType(ApplicationExtension::class.java)
-                .defaultConfig.versionCode
-                ?: error("defaultConfig.versionCode is not set in ${project.path}")
+            val flavor = variant.productFlavors.firstOrNull { it.first == "minApi" }?.second
             (variant as ApplicationVariant).outputs.forEach { output ->
-                output.versionCode.set(baseVersionCode * 10 + abiVersionCode)
+                if (flavor != null) {
+                    val abiVersionCode = ABI_VERSION_CODES[flavor]
+                        ?: error("No version code digit for flavor '$flavor' in ${project.path}")
+                    val baseVersionCode = project.extensions.getByType(ApplicationExtension::class.java)
+                        .defaultConfig.versionCode
+                        ?: error("defaultConfig.versionCode is not set in ${project.path}")
+                    output.versionCode.set(baseVersionCode * 10 + abiVersionCode)
+                }
                 if (telegramApp.apkName.isPresent) {
                     output.outputFileName.set(telegramApp.apkName)
                 }
