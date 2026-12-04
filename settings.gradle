@@ -22,10 +22,11 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "NagramX"
+rootProject.name = "Arkgram"
 include ':TMessagesProj'
 include ':jlatexmath'
-project(':jlatexmath').projectDir = file('TMessagesProj/lib/jlatexmath/jlatexmath')
+include ':TMessagesProj_Modules:webrtc'
+project(':jlatexmath').projectDir = file('TMessagesProj_Modules/jlatexmath/jlatexmath')
 
 // media3 is consumed from source: androidx.media3.decoder.ffmpeg is not published
 // on Maven, and ffmpeg_jni.cc registers natives against it at JNI_OnLoad.

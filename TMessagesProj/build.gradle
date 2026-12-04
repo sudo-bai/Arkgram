@@ -343,6 +343,10 @@ dependencies {
     api project(":TMessagesProj_Modules:media3:media-lib-exoplayer-hls")
     api project(":TMessagesProj_Modules:media3:media-lib-decoder-ffmpeg")
     api project(":TMessagesProj_Modules:media3:media-lib-session")
+    // 13.4.x: org.webrtc / org.jni_zero 的 Java 侧被上游挪进独立模块
+    api project(':TMessagesProj_Modules:webrtc')
+    testImplementation 'junit:junit:4.13.2'
+    implementation 'androidx.collection:collection:1.4.2'
 
     // payment
     implementation('com.stripe:stripe-android:2.0.2') {
