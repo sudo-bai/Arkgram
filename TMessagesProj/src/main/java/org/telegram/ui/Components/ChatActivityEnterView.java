@@ -17029,7 +17029,7 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     public int getRestingFieldHeight() {
-        return 0;
+        return getMeasuredHeight();
     }
 
     public void onRichEditorSent(boolean edited, int start, int end) {

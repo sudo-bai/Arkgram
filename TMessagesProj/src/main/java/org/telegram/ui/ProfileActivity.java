@@ -3843,7 +3843,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 contentView.drawBlurRect(canvas, listView.getY() + getY() + y, rectTmp2, backgroundPaint, true);
             }
 
-            protected void invalidateBlur() {
+            @Override
+            public void invalidateBlur() {
                 if (contentView != null) {
                     contentView.invalidateBlur();
                 }

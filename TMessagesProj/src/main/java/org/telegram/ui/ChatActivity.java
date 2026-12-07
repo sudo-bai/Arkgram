@@ -51085,13 +51085,27 @@ public class ChatActivity extends BaseFragment implements
     }
 
     public boolean isNewsPreviewPending() {
-        return false;
+        return newsPreviewMessage != null;
     }
 
-    public void setKeepVoiceRecordingOnPause(boolean keepVoiceRecordingOnPause) {
+    private boolean keepVoiceRecordingOnPause;
+
+    protected void setKeepVoiceRecordingOnPause(boolean value) {
+        keepVoiceRecordingOnPause = value;
     }
+
+    public boolean isKeepVoiceRecordingOnPause() {
+        return keepVoiceRecordingOnPause;
+    }
+
+    private MessageObject newsPreviewMessage;
 
     public void setNewsPreviewMessage(MessageObject message) {
+        newsPreviewMessage = message;
+    }
+
+    public MessageObject getNewsPreviewMessage() {
+        return newsPreviewMessage;
     }
 
     public ReplyQuote getReplyingQuote() {

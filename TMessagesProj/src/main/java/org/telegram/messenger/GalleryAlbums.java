@@ -53,6 +53,7 @@ public final class GalleryAlbums {
         photoAlbums = views(current.photoAlbums, newViews);
         views = newViews;
         allMedia = current.allMedia != null ? newViews.get(current.allMedia) : null;
+        MediaController.allMediaAlbumEntry = allMedia;
         allPhotos = current.allPhotos != null ? newViews.get(current.allPhotos) : null;
         allVideos = current.allVideos != null ? newViews.get(current.allVideos) : null;
         return true;
