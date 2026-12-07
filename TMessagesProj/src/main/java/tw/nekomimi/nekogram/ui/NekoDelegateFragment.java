@@ -204,7 +204,7 @@ public abstract class NekoDelegateFragment extends BaseFragment implements Notif
                 updater.requestUpdate();
             }
         });
-        source.setOnDrawablesRelativePositionChangeListener(updater::requestUpdate);
+        // 13.4: drawable position tracking moved into BlurredBackgroundDrawableViewFactory#setSourceRootView
         updater.requestUpdate();
     }
 
@@ -243,7 +243,10 @@ public abstract class NekoDelegateFragment extends BaseFragment implements Notif
             if (container.getWidth() == 0 || container.getHeight() == 0) {
                 return;
             }
-            int count = source.getVisiblePositions(positions, 0, capturePadding);
+            // 13.4 removed GlassSource#getVisiblePositions; the list area is captured as one block.
+            positions.clear();
+            positions.add(new RectF(0, 0, container.getWidth(), container.getHeight()));
+            int count = 1;
             count = RectFMergeBounding.mergeOverlapping(positions, count, positionsMerged);
             noiseSuppressor.setupRenderNodes(positionsMerged, count);
             if (noiseSuppressor.invalidateResultRenderNodes(capture, container.getWidth(), container.getHeight())) {

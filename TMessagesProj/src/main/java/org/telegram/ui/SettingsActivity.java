@@ -706,7 +706,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 getString(R.string.GraceSuggestionMessage),
                 null, null,
                 getString(R.string.GraceSuggestionButton), v -> {
-                    Browser.openUrl(getContext(), getMessagesController().premiumManageSubscriptionUrl);
+                    Browser.openUrl(getContext(), getMessagesController().config.premiumManageSubscriptionUrl.get());
                     getMessagesController().removeSuggestion(0, "PREMIUM_GRACE");
                 }
             ));

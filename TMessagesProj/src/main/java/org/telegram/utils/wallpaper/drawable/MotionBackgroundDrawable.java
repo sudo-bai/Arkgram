@@ -376,6 +376,19 @@ public class MotionBackgroundDrawable extends Drawable {
         this.alpha = alpha;
     }
 
+    // ---- compatibility shims: 13.1.x API surface still used by ChatActivity/QrActivity ----
+
+    public void setFastRenderAllowed() {
+    }
+
+    public void setBackgroundAlpha(float alpha) {
+        setAlpha((int) (Math.max(0f, Math.min(1f, alpha)) * 255));
+    }
+
+    public float getBackgroundAlpha() {
+        return getAlpha() / 255f;
+    }
+
     @Override
     public int getAlpha() {
         return alpha;

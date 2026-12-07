@@ -11775,7 +11775,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
         if (profileActivity == null) return;
 
 //        final long now = System.currentTimeMillis();
-//        if (now - ConnectionsManager.lastPremiumFloodWaitShown < 1000L * MessagesController.getInstance(currentAccount).uploadPremiumSpeedupNotifyPeriod) {
+//        if (now - ConnectionsManager.lastPremiumFloodWaitShown < 1000L * MessagesController.getInstance(currentAccount).config.uploadPremiumSpeedupNotifyPeriod.get()) {
 //            return;
 //        }
 //        ConnectionsManager.lastPremiumFloodWaitShown = now;

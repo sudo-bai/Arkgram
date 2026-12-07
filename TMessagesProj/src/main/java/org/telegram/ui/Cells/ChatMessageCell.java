@@ -3803,7 +3803,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     Toast.makeText(getContext(), getString(currentMessageObject.isTodo() ? R.string.MessageScheduledTodo : R.string.MessageScheduledVote), Toast.LENGTH_LONG).show();
                 } else {
                     PollButton button = pollButtons.get(pressedVoteButton);
-                    public TLRPC.PollAnswer answer = button.answer;
+                    TLRPC.PollAnswer answer = button.answer;
                     if (pollVoted || pollClosed) {
                         ArrayList<TLRPC.PollAnswer> answers = new ArrayList<>();
                         answers.add(answer);
@@ -7752,7 +7752,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                         drawInstantView = false;
                         slideshow = true;
                         ArrayList<TL_iv.PageBlock> blocks = MessageObject.getMedia(messageObject.messageOwner).webpage.cached_page.blocks;
-                        public int count = 1;
+                        int count = 1;
                         for (int a = 0; a < blocks.size(); a++) {
                             TL_iv.PageBlock block = blocks.get(a);
                             if (block instanceof TL_iv.pageBlockSlideshow) {
@@ -7877,7 +7877,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     CharSequence site_name;
                     CharSequence titleLabel = null;
                     String title;
-                    public CharSequence author;
+                    CharSequence author;
                     String description;
                     TLObject peerPhoto = null;
                     TLRPC.Photo photo;
@@ -11718,7 +11718,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
             for (int a = 0, N = answers.size(); a < N; a++) {
                 TLRPC.PollAnswer pollAnswer = answers.get(a);
-                public boolean translated = false;
+                boolean translated = false;
                 if (currentMessageObject.translated && currentMessageObject.messageOwner != null && currentMessageObject.messageOwner.translatedPoll != null) {
                     for (TLRPC.PollAnswer translatedPollAnswer : currentMessageObject.messageOwner.translatedPoll.answers) {
                         if (Arrays.equals(translatedPollAnswer.option, pollAnswer.option)) {
@@ -11906,7 +11906,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             TLRPC.TL_messageMediaToDo media = (TLRPC.TL_messageMediaToDo) m;
             for (int a = 0, N = media.todo.list.size(); a < N; a++) {
                 TLRPC.TodoItem task = media.todo.list.get(a);
-                public boolean translated = false;
+                boolean translated = false;
 //                        if (currentMessageObject.translated && currentMessageObject.messageOwner != null && currentMessageObject.messageOwner.translatedPoll != null) {
 //                            for (TLRPC.PollAnswer translatedPollAnswer : currentMessageObject.messageOwner.translatedPoll.answers) {
 //                                if (Arrays.equals(translatedPollAnswer.option, pollAnswer.option)) {
@@ -14897,8 +14897,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 drawVoiceOnce(canvas, seekBarWaveform == null ? 1f : 1f - seekBarWaveform.explosionRate, () -> radialProgress.draw(canvas));
             }
 
-            public int seekBarX = this.seekBarX;
-            public int timeAudioX = this.timeAudioX;
+            int seekBarX = this.seekBarX;
+            int timeAudioX = this.timeAudioX;
             float yoffset = 0;
             if (transitionParams.animateButton) {
                 int offset = this.buttonX - (int) (transitionParams.animateFromButtonX * (1f - transitionParams.animateChangeProgress) + this.buttonX * (transitionParams.animateChangeProgress));
@@ -18606,7 +18606,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
         }
         CharSequence timeString;
-        public TLRPC.User author = null;
+        TLRPC.User author = null;
         if (currentMessageObject.isFromUser()) {
             author = MessagesController.getInstance(currentAccount).getUser(fromId);
         }
@@ -21543,7 +21543,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
         if ((currentNameStatusDrawable != null || currentNameEmojiStatusDrawable != null || topicButton != null && (drawTopic || transitionParams.animateDrawTopic)) && drawNameLayout && nameLayout != null && (currentPosition == null || currentPosition.minX == 0 && currentPosition.minY == 0) && !(currentMessageObject.deleted && !drawingToBitmap && currentMessagesGroup != null && currentMessagesGroup.messages.size() >= 1)) {
             int color;
-            public float nameX, nameY;
+            float nameX, nameY;
             if (currentMessageObject.shouldDrawWithoutBackground()) {
                 color = getThemedColor(Theme.key_chat_stickerNameText);
                 if (currentMessageObject.isOutOwner()) {
@@ -24225,7 +24225,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             } else if (i == 1 && ((!isDrawSelectionBackground() && currentSelectedBackgroundAlpha == 0) || shouldDrawTimeOnMedia())) {
                 break;
             }
-            public boolean drawSelectionBackground = i == 1;
+            boolean drawSelectionBackground = i == 1;
             if (i == 1) {
                 currentAlpha *= currentSelectedBackgroundAlpha;
             } else if (!shouldDrawTimeOnMedia()) {
@@ -25560,8 +25560,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                         forceNotDrawTime = true;
                         float progress;
                         String text;
-                        public StaticLayout docTitleLayout = this.docTitleLayout;
-                        public StaticLayout infoLayout = this.infoLayout;
+                        StaticLayout docTitleLayout = this.docTitleLayout;
+                        StaticLayout infoLayout = this.infoLayout;
                         float alpha = 1f;
                         boolean forever = false;
                         if (transitionParams.animateLocationIsExpired) {
@@ -26580,7 +26580,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     y1 = transitionParams.animateFromRoundVideoDotY * (1f - transitionParams.animateChangeProgress) + y1 * transitionParams.animateChangeProgress;
                 }
 
-                public int timeAudioX = this.timeAudioX;
+                int timeAudioX = this.timeAudioX;
                 if (!hasLinkPreview) {
                     if (currentMessageObject.isOutOwner()) {
                         timeAudioX = (getWidth() - ((transitionParams.animateBackgroundBoundsInner ? (int) (backgroundWidth - transitionParams.deltaLeft + transitionParams.deltaRight) : backgroundWidth)) - (!drawPinnedBottom && mediaBackground ? dp(8) : 0)) + dp(67);
@@ -29402,7 +29402,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 changed = true;
             }
 
-            public final boolean translated = currentMessageObject != null && currentMessageObject.translated;
+            final boolean translated = currentMessageObject != null && currentMessageObject.translated;
             if (translated != lastDrawnTranslated) {
                 if (titleLayout != null && lastDrawnTitleLayout != null) {
                     animateTitleLayout = lastDrawnTitleLayout;
