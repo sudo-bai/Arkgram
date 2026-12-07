@@ -576,7 +576,7 @@ public final class RichWidgetBlock extends RichMessageLayout.RichBlock
             // changes height as any message does, and what is on screen stays.
             boolean keepTop = changed && !anchorBottom() && shownInList(cell);
             if (animated) delegate.forceUpdate(cell, keepTop, keepTop);
-            else delegate.forceUpdateNoAnimation(cell, keepTop, keepTop);
+            else delegate.forceUpdateNoAnimation(cell, keepTop);
         } else if (view != null) view.requestLayout();
     }
 

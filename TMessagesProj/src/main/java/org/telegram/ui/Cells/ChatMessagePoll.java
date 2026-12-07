@@ -1539,7 +1539,7 @@ class ChatMessagePoll {
                 Theme.chat_explanationTextPaint.setColor(Theme.chat_quoteTextPaint.getColor());
                 Theme.chat_explanationTextPaint.linkColor = linkColor;
                 cell.drawMessageText(cell.lastDrawExplanationX = (AndroidUtilities.rectTmp.left + dp(10)), cell.lastDrawExplanationY = (AndroidUtilities.rectTmp.top + dp(25)), canvas, cell.explanationLayout.textLayoutBlocks, cell.explanationLayout.textXOffset, true, 1, true, false, false, true);
-                cell.drawAnimatedEmojiMessageText(AndroidUtilities.rectTmp.left + dp(10), AndroidUtilities.rectTmp.top + dp(25), canvas, cell.explanationLayout.textLayoutBlocks, cell.animatedEmojiPollExplanation, true, 1, cell.explanationLayout.textXOffset, true);
+                cell.drawAnimatedEmojiMessageText(AndroidUtilities.rectTmp.left + dp(10), AndroidUtilities.rectTmp.top + dp(25), canvas, cell.explanationLayout.textLayoutBlocks, cell.animatedEmojiPollExplanation, true, 1f, cell.explanationLayout.textXOffset, true);
                 canvas.restore();
                 Theme.chat_quoteTextPaint.setColor(c);
             }

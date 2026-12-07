@@ -7964,7 +7964,7 @@ public class RichMessageLayout {
                     optionsPressed = false;
                     if (openOptions && canShowOptions()) {
                         if (view != null) view.playSoundEffect(SoundEffectConstants.CLICK);
-                        root.delegate.didPressRichDocumentOptions(root.cell, currentDocument, getCellBounds());
+                        { final android.graphics.RectF b = getCellBounds(); root.delegate.didPressRichDocumentOptions(root.cell, currentDocument, b.centerX(), b.centerY()); }
                     }
                     return true;
                 }
@@ -8267,7 +8267,7 @@ public class RichMessageLayout {
                     optionsPressed = false;
                     if (openOptions && document != null && canShowOptions()) {
                         if (view != null) view.playSoundEffect(SoundEffectConstants.CLICK);
-                        root.delegate.didPressRichDocumentOptions(root.cell, document, getCellBounds());
+                        { final android.graphics.RectF b = getCellBounds(); root.delegate.didPressRichDocumentOptions(root.cell, document, b.centerX(), b.centerY()); }
                     }
                     return true;
                 }

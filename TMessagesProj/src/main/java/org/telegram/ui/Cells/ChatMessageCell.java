@@ -1031,12 +1031,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     public static final int INSTANT_BUTTON_TYPE_AI_STYLE = 85;
 
     static class InstantViewButton {
-        private int type;
-        private float buttonWidth;
-        private float textX;
-        private StaticLayout layout;
+        public int type;
+        public float buttonWidth;
+        public float textX;
+        public StaticLayout layout;
         final RectF rect = new RectF();
-        private ButtonBounce buttonBounce;
+        public ButtonBounce buttonBounce;
         public Drawable selectorDrawable;
     }
 
@@ -2183,7 +2183,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return linkPath;
     }
 
-    private int[] getRealSpanStartAndEnd(Spannable buffer, CharacterStyle link) {
+    public int[] getRealSpanStartAndEnd(Spannable buffer, CharacterStyle link) {
         int start = 0;
         int end = 0;
         boolean ok = false;
@@ -2255,7 +2255,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return boostCounterPressed;
     }
 
-    private CharSequence getAdminAccessibilityText() {
+    public CharSequence getAdminAccessibilityText() {
         if (adminLayout == null || TextUtils.isEmpty(adminLayout.getText())) return null;
         final SpannableStringBuilder text = new SpannableStringBuilder(adminLayout.getText());
         final BoostCounterSpan[] spans = text.getSpans(0, text.length(), BoostCounterSpan.class);
@@ -2419,7 +2419,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
     }
 
-    private void resetCodeSelectors() {
+    public void resetCodeSelectors() {
         if (currentMessageObject != null && currentMessageObject.textLayoutBlocks != null) {
             for (int i = 0; i < currentMessageObject.textLayoutBlocks.size(); ++i) {
                 MessageObject.TextLayoutBlock block = currentMessageObject.textLayoutBlocks.get(i);
@@ -4215,7 +4215,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return result;
     }
 
-    private void setInstantButtonPressed(boolean pressed) {
+    public void setInstantButtonPressed(boolean pressed) {
         if (instantButtonBounce == null) {
             instantButtonBounce = new ButtonBounce(this);
         }
@@ -6059,7 +6059,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
 
-    private void didClickedPollImage(ChatMessageCell cell, ImageReceiver imageReceiver, TLRPC.PollAnswer answer, TLRPC.MessageMedia media, float x, float y, int unshuffledIndex) {
+    public void didClickedPollImage(ChatMessageCell cell, ImageReceiver imageReceiver, TLRPC.PollAnswer answer, TLRPC.MessageMedia media, float x, float y, int unshuffledIndex) {
         /*if (unshuffledIndex == PollAttachedMediaPack.INDEX_DESCRIPTION) {
             if (pollContentDrawable != null && pollContentDrawable.getMedia() != null && pollContentDrawable.getMedia().document != null && (pollContentDrawable.isFile() || pollContentDrawable.isMusic())) {
                 FileLoader.getInstance(currentAccount).loadFile(pollContentDrawable.getMedia().document,
@@ -6077,7 +6077,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
     }
 
-    private void didClickedImage() {
+    public void didClickedImage() {
         if (currentMessageObject.hasMediaSpoilers() && !currentMessageObject.needDrawBluredPreview() && !currentMessageObject.isMediaSpoilersRevealed) {
             if (delegate != null && currentMessageObject.isSensitive()) {
                 delegate.didPressRevealSensitiveContent(this);
@@ -12213,7 +12213,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     public boolean hadLongPress = false;
 
-    private static boolean spanSupportsLongPress(CharacterStyle span) {
+    public static boolean spanSupportsLongPress(CharacterStyle span) {
         return span instanceof URLSpanMono || span instanceof URLSpan;
     }
 
@@ -12810,7 +12810,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private int seekBarWaveformTranslateX;
     private int seekBarTranslateX;
 
-    private void updateSeekBarWaveformWidth(Canvas canvas) {
+    public void updateSeekBarWaveformWidth(Canvas canvas) {
         seekBarWaveformTranslateX = 0;
         seekBarTranslateX = 0;
         int offset = -dp(92 + (hasLinkPreview ? 10 : 0));
@@ -12867,7 +12867,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
     }
 
-    private int createDocumentLayout(int maxWidth, MessageObject messageObject) {
+    public int createDocumentLayout(int maxWidth, MessageObject messageObject) {
         if (messageObject.sponsoredMedia != null) {
             documentAttach = messageObject.sponsoredMedia.document;
         } else if (messageObject.type == MessageObject.TYPE_TEXT) {
@@ -13881,7 +13881,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return pad;
     }
 
-    private int getExtraTimeX() {
+    public int getExtraTimeX() {
         if (!currentMessageObject.isOutOwner() && (!mediaBackground || captionLayout != null) && SharedConfig.bubbleRadius > 11) {
             return dp((SharedConfig.bubbleRadius - 11) / 1.5f);
         }
@@ -15434,7 +15434,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
     }
 
-    private void updateReactionLayoutPosition() {
+    public void updateReactionLayoutPosition() {
         if (!currentMessageObject.shouldDrawReactions()) {
             return;
         }
@@ -16776,7 +16776,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return false;
     }
 
-    private boolean allowDrawPhotoImage() {
+    public boolean allowDrawPhotoImage() {
         return !currentMessageObject.hasMediaSpoilers() || currentMessageObject.isMediaSpoilersRevealed || mediaSpoilerRevealProgress != 0f || blurredPhotoImage.getBitmap() == null;
     }
 
@@ -17404,7 +17404,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return backgroundHeight;
     }
 
-    private int getMiniIconForCurrentState() {
+    public int getMiniIconForCurrentState() {
         if (miniButtonState < 0) {
             return MediaActionDrawable.ICON_NONE;
         }
@@ -17415,7 +17415,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
     }
 
-    private int getIconForCurrentState() {
+    public int getIconForCurrentState() {
         if (currentMessageObject == null || currentMessageObject.hasExtendedMedia()) {
             return MediaActionDrawable.ICON_NONE;
         }
@@ -17992,7 +17992,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
     }
 
-    private void didPressMiniButton(boolean animated) {
+    public void didPressMiniButton(boolean animated) {
         if (miniButtonState == 0) {
             miniButtonState = 1;
             radialProgress.setProgress(0, false);
@@ -18023,7 +18023,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
     }
 
-    private void didPressButton(boolean animated, boolean video) {
+    public void didPressButton(boolean animated, boolean video) {
         if (delegate != null && currentMessageObject.isSensitive() && currentMessageObject.hasMediaSpoilers() && !currentMessageObject.needDrawBluredPreview() && !currentMessageObject.isMediaSpoilersRevealed) {
             delegate.didPressRevealSensitiveContent(this);
             return;
@@ -18565,7 +18565,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         allowAssistant = value;
     }
 
-    private void measureTime(MessageObject messageObject) {
+    public void measureTime(MessageObject messageObject) {
         CharSequence signString;
         MessageObject primaryMessageObject = getPrimaryMessageObject();
         long fromId = messageObject.getFromChatId();
@@ -18900,7 +18900,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return (isPressed() && isCheckPressed || !isCheckPressed && isPressed || isHighlighted) && !textIsSelectionMode() && !hasSelectionOverlay() && (currentMessageObject == null || !currentMessageObject.preview);
     }
 
-    private boolean isOpenChatByShare(MessageObject messageObject) {
+    public boolean isOpenChatByShare(MessageObject messageObject) {
         return messageObject.messageOwner.fwd_from != null && messageObject.messageOwner.fwd_from.saved_from_peer != null && (delegate == null || delegate.isReplyOrSelf());
     }
 
@@ -19024,7 +19024,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
     }
 
-    private void setMessageObjectInternal(MessageObject messageObject) {
+    public void setMessageObjectInternal(MessageObject messageObject) {
         if (((messageObject.messageOwner.flags & TLRPC.MESSAGE_FLAG_HAS_VIEWS) != 0 || messageObject.messageOwner.replies != null) && !currentMessageObject.scheduled && !currentMessageObject.isSponsored()) {
             if (!currentMessageObject.viewsReloaded) {
                 MessagesController.getInstance(currentAccount).addToViewsQueue(currentMessageObject);
@@ -21747,9 +21747,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (shouldDrawCaptionLayout()) {
             drawAnimatedEmojiCaption(canvas, alpha);
         }
-    }
-
-    private void drawAnimatedEmojiMessageText(Canvas canvas, float alpha) {
+    }    public void drawAnimatedEmojiMessageText(Canvas canvas, float alpha) {
         if (currentMessageObject == null || currentMessageObject.isSponsored()) {
             return;
         }
@@ -22127,7 +22125,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private boolean isSideMenuPossibleLeftMargin() {
         return isSideMenued && (currentMessageObject != null && !currentMessageObject.isOutOwner()) && (currentPosition == null);
     }
-    private boolean isSideMenuLeftMargin() {
+    public boolean isSideMenuLeftMargin() {
         return isSideMenuEnabled && (currentMessageObject != null && !currentMessageObject.isOutOwner()) && (currentPosition == null);
     }
 
@@ -28535,1032 +28533,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     // 13.4.x 把 TransitionParams 抽成了独立的 ChatMessageTransitionParams；本类保留原实现，
     // 由 MessageObject 侧提供旧类型重载以兼容历史调用点。
-    public class TransitionParams {
+    public class TransitionParams extends ChatMessageTransitionParams {
 
-        public float lastDrawingImageX, lastDrawingImageY, lastDrawingImageW, lastDrawingImageH;
-        public float lastDrawingCaptionX, lastDrawingCaptionY;
-        public boolean animateChange;
-        public int animateFromRepliesTextWidth;
-        public boolean messageEntering;
-        public boolean animateLocationIsExpired;
-        public boolean lastLocatinIsExpired;
-        public String lastDrawLocationExpireText;
-        public float lastDrawLocationExpireProgress;
-        public StaticLayout lastDrawDocTitleLayout;
-        public StaticLayout lastDrawInfoLayout;
-        public boolean updatePhotoImageX;
-        public boolean animateRoundVideoDotY;
-        public float lastDrawRoundVideoDotY;
-        public float animateFromRoundVideoDotY;
-        public boolean animateReplyY;
-        public float lastDrawReplyY;
-        public float animateFromReplyY;
-        public boolean lastDrawingSmallImage;
-        public int lastDrawnMonoforumPadding;
-        public int lastDrawnStarsPriceTopPadding;
-        public int lastDrawnBottomActionPadding;
-        public boolean lastDrawnStarsPriceText;
-        public boolean lastDrawnBottomActionText;
-
-        public boolean lastIsPinned;
-        private boolean animatePinned;
-        public float lastTimeXPinned;
-        public float animateFromTimeXPinned;
-
-        public int lastRepliesCount;
-        private boolean animateReplies;
-        public StaticLayout lastRepliesLayout;
-        private StaticLayout animateRepliesLayout;
-        private float animateFromTimeXReplies;
-        private float lastTimeXReplies;
-
-        private float animateFromTimeXViews;
-        private float lastTimeXViews;
-
-        public int lastCommentsCount;
-        public int lastTotalCommentWidth;
-        public int lastCommentArrowX;
-        public int lastCommentUnreadX;
-        public boolean lastCommentDrawUnread;
-        public float lastCommentX;
-        public boolean lastDrawCommentNumber;
-        public StaticLayout lastCommentLayout;
-        private boolean animateComments;
-        private StaticLayout animateCommentsLayout;
-        private float animateCommentX;
-        private int animateTotalCommentWidth;
-        private int animateCommentArrowX;
-        private int animateCommentUnreadX;
-        private boolean animateCommentDrawUnread;
-        private boolean animateDrawCommentNumber;
-
-        private boolean animateSign;
-        private float animateNameX;
-        public String lastSignMessage;
-
-        public boolean imageChangeBoundsTransition;
-        public float deltaLeft;
-        public float deltaRight;
-        public float deltaBottom;
-        public float deltaTop;
-
-        // in animation, describe to what values deltaLeft and deltaRight moves to
-        public float toDeltaLeft, toDeltaRight;
-
-        public float animateToImageX, animateToImageY, animateToImageW, animateToImageH;
-        public float captionFromX, captionFromY;
-        private boolean moveCaption;
-
-        public int[] imageRoundRadius = new int[4];
-        public float captionEnterProgress = 1f;
-
-        public boolean wasDraw;
-        public boolean animateBackgroundBoundsInner;
-        public boolean animateBackgroundWidth;
-        public boolean ignoreAlpha;
-        public boolean drawPinnedBottomBackground;
-        public float changePinnedBottomProgress = 1f;
-        public int[] animateToRadius;
-        public boolean animateRadius;
-        public boolean transformGroupToSingleMessage;
-        public Rect lastDrawingBackgroundRect = new Rect();
-        public boolean lastDrawingSideMenuEnabled;
-        public boolean animateDrawingSideMenuEnabled;
-
-        public boolean animateMessageText;
-        private ArrayList<MessageObject.TextLayoutBlock> animateOutTextBlocks;
-        public ArrayList<MessageObject.TextLayoutBlock> lastDrawingTextBlocks;
-        private int lastDrawingTextWidth;
-
-        public boolean animateRichLayout;
-        private RichMessageLayout animateOutRichLayout;
-        public RichMessageLayout lastDrawingRichLayout;
-
-        private float animateOutTextXOffset;
-        private AnimatedEmojiSpan.EmojiGroupedSpans animateOutAnimateEmoji;
-
-        public float lastDrawingReplyTextHeight;
-        private float animateFromReplyTextHeight;
-        private StaticLayout animateReplyTextLayout;
-        private AnimatedEmojiSpan.EmojiGroupedSpans animateOutAnimateEmojiReply;
-
-        private boolean animateEditedEnter;
-        private StaticLayout animateEditedLayout;
-        private StaticLayout animateTimeLayout;
-        private int animateTimeWidth;
-        public int lastTimeWidth;
-        private int animateEditedWidthDiff;
-        public boolean lastDrawingEdited;
-
-        boolean animateReplaceCaptionLayout;
-        private MessageObject.TextLayoutBlocks animateOutCaptionLayout;
-        public MessageObject.TextLayoutBlocks lastDrawingCaptionLayout;
-        public boolean lastDrawingSummarized;
-        public boolean lastDrawTime;
-        public int lastTimeX;
-        public int animateFromTimeX;
-        public boolean shouldAnimateTimeX;
-        public int lastBackgroundLeft, lastBackgroundRight;
-        public boolean lastDrawBackground;
-        public boolean animateDrawBackground;
-        public boolean lastUseTranscribeButton;
-        public boolean animateUseTranscribeButton;
-
-        public float photoImageFromWidth, photoImageFromHeight;
-        public float photoImageFromCenterX, photoImageFromCenterY;
-        public boolean animateSmallImage;
-
-        public int animateMonoforumPaddingFrom;
-        public boolean animateMonoforumPadding;
-        public boolean needsStopClipping;
-
-        public boolean animateStarsPriceText;
-        public int animateStarsPriceTopPaddingFrom;
-        public boolean animateStarsPriceTopPadding;
-
-        public boolean animateBottomActionText;
-        public int animateBottomActionPaddingFrom;
-        public boolean animateBottomActionPadding;
-
-        public boolean lastDrawingLinkAbove;
-        public boolean animateLinkAbove;
-        public boolean lastDrawingMediaAbove;
-        public boolean animateMediaAbove;
-
-        public int lastDrawingLinkPreviewHeight;
-        public int animateFromLinkPreviewHeight;
-        public boolean animateLinkPreviewHeight;
-
-        public boolean animateDrawingTimeAlpha;
-
-        public float animateChangeProgress = 1f;
-        private ArrayList<BotButton> lastDrawBotButtons = new ArrayList<>();
-        private ArrayList<BotButton> transitionBotButtons = new ArrayList<>();
-        public boolean animateWidthForButton;
-        public int animateFromWidthForButton;
-        public int lastDrawnWidthForButtons;
-
-        public final float crossfadeProgressK = 0.5f;
-        public float oldProgress = 0.0f, newProgress = 1.0f;
-
-        private void updateCrossfadeProgress() {
-            final float progress = Math.max(0.0f, Math.min(1.0f, animateChangeProgress));
-            oldProgress = (float) Math.pow(1.0f - progress, crossfadeProgressK);
-            newProgress = (float) Math.pow(progress, crossfadeProgressK);
-        }
-
-        public float lastButtonX;
-        public float lastButtonY;
-        private float animateFromButtonX;
-        private float animateFromButtonY;
-        private boolean animateButton;
-
-        public int lastMediaOffsetY;
-        private int animateFromMediaOffsetY;
-        private boolean animateMediaOffsetY;
-
-        public int lastStatusDrawableParams = -1;
-
-        public int lastViewsCount;
-        public StaticLayout lastViewsLayout;
-        private StaticLayout animateViewsLayout;
-
-        public boolean lastShouldDrawTimeOnMedia;
-        private boolean animateShouldDrawTimeOnMedia;
-        public boolean lastShouldDrawMenuDrawable;
-        public boolean animateShouldDrawMenuDrawable;
-        public StaticLayout lastTimeLayout;
-        public boolean lastIsPlayingRound;
-        public boolean animatePlayingRound;
-        public boolean animateTextY;
-
-        public float lastDrawingTextY;
-        public float lastDrawingTextX;
-
-        public float animateFromTextY;
-        public float lastTextXOffset;
-
-        public int lastDrawingLinkPreviewY;
-        public int animateFromLinkPreviewY;
-        public boolean animateLinkPreviewY;
-
-        public int lastTopOffset;
-        public boolean animateForwardedLayout;
-        public int animateForwardedNamesOffset;
-        public int lastForwardedNamesOffset;
-        public boolean lastDrawnForwardedName;
-        public StaticLayout[] lastDrawnForwardedNameLayout = new StaticLayout[2];
-        public StaticLayout[] animatingForwardedNameLayout = new StaticLayout[2];
-        float animateForwardNameX;
-        public float lastForwardNameX;
-        int animateForwardNameWidth;
-        public int lastForwardNameWidth;
-        boolean animateBotButtonsChanged;
-        public StaticLayout lastDrawnReplyTextLayout;
-
-        public boolean animateNamesOffset;
-        public int animateNamesOffsetFrom;
-        public int lastNamesOffset;
-
-        public int lastReplyTextXOffset;
-        public float animateReplyTextOffset;
-
-        public boolean lastDrawingRecommendationsExpanded;
-        public boolean animateRecommendationsExpanded;
-        public boolean animateFromRecommendationsExpanded;
-
-        public boolean lastDrawNameLayout;
-        public boolean lastDrawAvatar;
-        public boolean lastDrawTopic;
-        public boolean animateDrawNameLayout;
-        public boolean animateDrawAvatar;
-        public boolean animateDrawTopic;
-
-        public boolean lastDrawingFactCheck;
-        public boolean animateFactCheck;
-        public int lastDrawingFactCheckHeight;
-        public int animateFactCheckHeightFrom;
-
-        public boolean animatePollAddOptionHeight;
-        public int lastDrawingPollAddOptionHeight;
-        public int animatePollAddOptionHeightFrom;
-
-        public boolean animateFactCheckHeight;
-        public boolean lastDrawingFactCheckExpanded;
-        public boolean animateFactCheckExpanded;
-
-        public boolean lastDrawingSummaryReply;
-        public boolean animateSummaryReply;
-
-        public HashSet<Integer> lastDrawingExpandedQuotes;
-        public HashSet<Integer> animateExpandedQuotesFrom;
-        public boolean animateExpandedQuotes;
-
-        public boolean lastDrawingExpandedExplanation;
-        public boolean expandedExplanationFrom;
-        public boolean animateExpandedExplanation;
-
-        public boolean lastDrawnTranslated;
-        public StaticLayout lastDrawnTitleLayout;
-        public StaticLayout animateTitleLayout;
-        public AnimatedEmojiSpan.EmojiGroupedSpans animateTitleLayoutEmoji;
-
-        public void recordDrawingState() {
-            wasDraw = true;
-            lastDrawingImageX = photoImage.getImageX();
-            lastDrawingImageY = photoImage.getImageY();
-            lastDrawingImageW = photoImage.getImageWidth();
-            lastDrawingImageH = photoImage.getImageHeight();
-            int[] r = photoImage.getRoundRadius();
-            System.arraycopy(r, 0, imageRoundRadius, 0, 4);
-            if (currentBackgroundDrawable != null) {
-                lastDrawingBackgroundRect.set(currentBackgroundDrawable.getBounds());
-            }
-            lastDrawingSideMenuEnabled = isSideMenuEnabled;
-            lastDrawingTextBlocks = currentMessageObject != null ? currentMessageObject.textLayoutBlocks : null;
-            lastDrawingTextWidth = currentMessageObject != null ? currentMessageObject.textWidth : 0;
-            lastDrawingEdited = edited || ayuDeleted;
-            lastDrawingRichLayout = currentMessageObject != null ? currentMessageObject.richLayout : null;
-
-            lastDrawingCaptionX = captionX;
-            lastDrawingCaptionY = captionY;
-
-            lastDrawingCaptionLayout = captionLayout;
-            lastDrawingSummarized = currentMessageObject != null ? currentMessageObject.summarized : false;
-            lastDrawBotButtons.clear();
-            if (!botButtons.isEmpty()) {
-                lastDrawBotButtons.addAll(botButtons);
-            }
-            lastDrawingSmallImage = isSmallImage;
-            lastDrawnMonoforumPadding = topicSeparatorTopPadding;
-            lastDrawnStarsPriceTopPadding = starsPriceTopPadding;
-            lastDrawnBottomActionPadding = bottomActionPadding;
-            lastDrawnStarsPriceText = starsPriceText != null;
-            lastDrawnBottomActionText = bottomActionText != null;
-            lastDrawingLinkPreviewHeight = linkPreviewHeight;
-            lastDrawingLinkAbove = linkPreviewAbove;
-            lastDrawingMediaAbove = captionAbove;
-
-            lastDrawingRecommendationsExpanded = currentMessageObject != null && currentMessageObject.type == MessageObject.TYPE_JOINED_CHANNEL && channelRecommendationsCell != null && channelRecommendationsCell.isExpanded();
-
-            if (commentLayout != null) {
-                lastCommentsCount = getRepliesCount();
-                lastTotalCommentWidth = totalCommentWidth;
-                lastCommentLayout = commentLayout;
-                lastCommentArrowX = commentArrowX;
-                lastCommentUnreadX = commentUnreadX;
-                lastCommentDrawUnread = commentDrawUnread;
-                lastCommentX = commentX;
-                lastDrawCommentNumber = drawCommentNumber;
-            }
-
-            lastRepliesCount = getRepliesCount();
-            this.lastViewsCount = getMessageObject().messageOwner.views;
-            lastRepliesLayout = repliesLayout;
-            lastViewsLayout = viewsLayout;
-
-            lastIsPinned = isPinned;
-
-            lastSignMessage = lastPostAuthor;
-
-            lastDrawBackground = drawBackground;
-            lastUseTranscribeButton = useTranscribeButton;
-
-            lastButtonX = buttonX;
-            lastButtonY = buttonY;
-            lastMediaOffsetY = mediaOffsetY;
-
-            lastDrawTime = !forceNotDrawTime;
-            lastTimeX = timeX;
-            lastTimeLayout = timeLayout;
-            lastTimeWidth = timeWidth;
-
-            lastShouldDrawTimeOnMedia = shouldDrawTimeOnMedia();
-            lastTopOffset = getTopMediaOffset();
-            lastShouldDrawMenuDrawable = shouldDrawMenuDrawable();
-
-            lastLocatinIsExpired = locationExpired;
-            lastIsPlayingRound = isPlayingRound;
-
-            lastDrawingTextY = textY;
-            lastDrawingTextX = textX;
-            lastDrawingLinkPreviewY = linkPreviewY;
-
-            lastDrawnWidthForButtons = widthForButtons;
-            lastDrawnForwardedNameLayout[0] = forwardedNameLayout[0];
-            lastDrawnForwardedNameLayout[1] = forwardedNameLayout[1];
-            lastDrawnForwardedName = currentMessageObject != null && currentMessageObject.needDrawForwarded();
-            lastForwardNameX = forwardNameX;
-            lastNamesOffset = lastForwardedNamesOffset = namesOffset;
-            lastForwardNameWidth = forwardedNameWidth;
-            lastBackgroundLeft = getCurrentBackgroundLeft();
-            if (currentBackgroundDrawable != null) {
-                lastBackgroundRight = getCurrentBackgroundRight();
-            }
-            lastTextXOffset = currentMessageObject != null ? currentMessageObject.textXOffset : 0;
-
-            lastDrawingReplyTextHeight = replyTextHeight;
-            lastDrawnReplyTextLayout = replyTextLayout;
-            lastReplyTextXOffset = replyTextOffset;
-
-            reactionsLayoutInBubble.recordDrawingState();
-            if (replyNameLayout != null) {
-                lastDrawReplyY = replyStartY;
-            } else {
-                lastDrawReplyY = 0;
-            }
-
-            lastDrawNameLayout = drawNameLayout;
-            lastDrawAvatar = drawNameAvatar;
-            lastDrawTopic = drawTopic;
-
-            lastDrawingFactCheckHeight = factCheckHeight;
-            lastDrawingFactCheckExpanded = getPrimaryMessageObject() != null && getPrimaryMessageObject().factCheckExpanded;
-            lastDrawingFactCheck = hasFactCheck;
-            lastDrawingPollAddOptionHeight = pollAddButtonHeight;
-
-            lastDrawingSummaryReply = drawSummaryReply;
-
-            lastDrawingExpandedQuotes = getPrimaryMessageObject() != null ? getPrimaryMessageObject().expandedQuotes : null;
-            lastDrawingExpandedExplanation = currentMessageObject != null && currentMessageObject.expandedExplanation;
-
-            lastDrawnTranslated = currentMessageObject != null && currentMessageObject.translated;
-            lastDrawnTitleLayout = titleLayout;
-        }
-
-        public void recordDrawingStatePreview() {
-            lastDrawnForwardedNameLayout[0] = forwardedNameLayout[0];
-            lastDrawnForwardedNameLayout[1] = forwardedNameLayout[1];
-            lastDrawnForwardedName = currentMessageObject.needDrawForwarded();
-            lastForwardNameX = forwardNameX;
-            lastNamesOffset = lastForwardedNamesOffset = namesOffset;
-            lastForwardNameWidth = forwardedNameWidth;
-        }
-
-        public boolean animateChange() {
-            if (!wasDraw) {
-                return false;
-            }
-            boolean changed = false;
-
-            needsStopClipping = false;
-            animateDrawingSideMenuEnabled = false;
-            if (lastDrawingSideMenuEnabled != isSideMenuEnabled) {
-                animateDrawingSideMenuEnabled = true;
-                changed = true;
-            }
-
-            animateMessageText = false;
-            if (currentMessageObject.textLayoutBlocks != lastDrawingTextBlocks) {
-                boolean sameText = true;
-                if (currentMessageObject.textWidth != lastDrawingTextWidth && lastDrawingSideMenuEnabled != isSideMenuEnabled) {
-                    sameText = false;
-                }
-                if (currentMessageObject.textLayoutBlocks != null && lastDrawingTextBlocks != null && currentMessageObject.textLayoutBlocks.size() == lastDrawingTextBlocks.size()) {
-                    for (int i = 0; i < lastDrawingTextBlocks.size(); i++) {
-                        String newText = currentMessageObject.textLayoutBlocks.get(i).textLayout == null ? null : currentMessageObject.textLayoutBlocks.get(i).textLayout.getText().toString();
-                        String oldText = lastDrawingTextBlocks.get(i).textLayout == null ? null : lastDrawingTextBlocks.get(i).textLayout.getText().toString();
-                        if ((newText == null && oldText != null) || (newText != null && oldText == null) || !newText.equals(oldText)) {
-                            sameText = false;
-                            break;
-                        } else {
-                            if (animatedEmojiStack != null) {
-                                animatedEmojiStack.replaceLayout(currentMessageObject.textLayoutBlocks.get(i).textLayout, lastDrawingTextBlocks.get(i).textLayout);
-                            }
-                        }
-                    }
-                } else {
-                    sameText = false;
-                }
-                if (!sameText) {
-                    animateMessageText = true;
-                    animateOutTextBlocks = lastDrawingTextBlocks;
-                    animateOutTextXOffset = lastTextXOffset;
-                    animateOutAnimateEmoji = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, ChatMessageCell.this, animateOutAnimateEmoji, lastDrawingTextBlocks, true);
-                    animatedEmojiStack = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, ChatMessageCell.this, animatedEmojiStack, currentMessageObject.textLayoutBlocks);
-                    changed = true;
-                } else {
-                    animatedEmojiStack = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, ChatMessageCell.this, animatedEmojiStack, currentMessageObject.textLayoutBlocks);
-                }
-            }
-
-            if (currentMessageObject.richLayout != null && (currentMessageObject.richLayout.detailsAnimating || currentMessageObject.richLayout.blockquoteAnimating)) {
-                needsStopClipping = true;
-                changed = true;
-            }
-
-            animateRichLayout = false;
-            if (currentMessageObject.richLayout != lastDrawingRichLayout) {
-                final boolean streaming = botDraftTypingAnimator != null && botDraftTypingAnimator.isRunning();
-                if (animateOutRichLayout != null) {
-                    animateOutRichLayout.detach(ChatMessageCell.this);
-                    animateOutRichLayout = null;
-                }
-                if (streaming) {
-                    if (currentMessageObject.richLayout != null && lastDrawingRichLayout != null) {
-                        currentMessageObject.richLayout.layout(lastDrawingRichLayout);
-                    }
-                } else {
-                    animateRichLayout = true;
-                    animateOutRichLayout = lastDrawingRichLayout;
-                    if (animateOutRichLayout != null) {
-                        animateOutRichLayout.attach(ChatMessageCell.this);
-                    }
-                }
-            }
-
-            animateDrawNameLayout = false;
-            if (drawNameLayout != lastDrawNameLayout) {
-                animateDrawNameLayout = true;
-                changed = true;
-            }
-            animateDrawAvatar = false;
-            if (drawNameAvatar != lastDrawAvatar) {
-                animateDrawAvatar = true;
-                changed = true;
-            }
-            animateDrawTopic = false;
-            if (drawTopic != lastDrawTopic) {
-                animateDrawTopic = true;
-                changed = true;
-            }
-            if (replyTextLayout != lastDrawnReplyTextLayout) {
-                CharSequence newText = replyTextLayout != null ? replyTextLayout.getText() : null;
-                CharSequence oldText = lastDrawnReplyTextLayout != null ? lastDrawnReplyTextLayout.getText() : null;
-                if (!TextUtils.equals(newText, oldText)) {
-                    animateFromReplyTextHeight = lastDrawingReplyTextHeight;
-                    animateReplyTextLayout = lastDrawnReplyTextLayout;
-                    animateReplyTextOffset = lastReplyTextXOffset;
-                    animateOutAnimateEmojiReply = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, ChatMessageCell.this, false, animateOutAnimateEmojiReply, true, lastDrawnReplyTextLayout);
-                    changed = true;
-                }
-            }
-            if ((((edited || ayuDeleted) && !lastDrawingEdited) || (currentMessageObject.translated && !lastTranslated)) && timeLayout != null) {
-                String customStr = NaConfig.INSTANCE.getCustomEditedMessage().String();
-                String customStrFin = customStr.equals("") ? getString(R.string.EditedMessage) : customStr;
-                String deletedStr = NaConfig.INSTANCE.getCustomDeletedMark().String();
-                String deletedStrFin = deletedStr.equals("") ? getString(R.string.DeletedMessage) : deletedStr;
-                String editedStr;
-                if (edited && !ayuDeleted){
-                    editedStr = customStrFin;
-                } else if (!edited) {
-                    editedStr = deletedStrFin;
-                } else {
-                    // it's both edited and deleted
-                    editedStr = customStrFin + " " + deletedStrFin;
-                }
-                CharSequence text = timeLayout.getText();
-                int i = text.toString().indexOf(editedStr);
-                if (i >= 0) {
-                    if (i == 0) {
-                        animateEditedLayout = new StaticLayout(editedStr, Theme.chat_timePaint, timeTextWidth + dp(100), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
-                        SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
-                        spannableStringBuilder.append(editedStr);
-                        spannableStringBuilder.append(text.subSequence(editedStr.length(), text.length()));
-                        spannableStringBuilder.setSpan(new EmptyStubSpan(), 0, editedStr.length(), 0);
-                        animateTimeLayout = new StaticLayout(spannableStringBuilder, Theme.chat_timePaint, timeTextWidth + dp(100), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
-                        animateEditedWidthDiff = timeWidth - lastTimeWidth;
-                    } else {
-                        animateEditedWidthDiff = 0;
-                        animateEditedLayout = null;
-                        animateTimeLayout = lastTimeLayout;
-                    }
-                    animateEditedEnter = true;
-                    animateTimeWidth = lastTimeWidth;
-                    animateFromTimeX = lastTimeX;
-                    shouldAnimateTimeX = true;
-                    changed = true;
-                }
-                accessibilityText = null;
-            } else if (((!(edited || ayuDeleted) && lastDrawingEdited) || (!currentMessageObject.translated && lastTranslated)) && timeLayout != null) {
-                animateTimeLayout = lastTimeLayout;
-                animateEditedWidthDiff = timeWidth - lastTimeWidth;
-                animateEditedEnter = true;
-                animateTimeWidth = lastTimeWidth;
-                animateFromTimeX = lastTimeX;
-                shouldAnimateTimeX = true;
-                changed = true;
-            }
-
-            animateDrawBackground = false;
-            if (drawBackground != lastDrawBackground) {
-                animateDrawBackground = true;
-                changed = true;
-            }
-
-            animateSmallImage = false;
-            if (isSmallImage != lastDrawingSmallImage) {
-                animateSmallImage = true;
-                photoImageFromWidth = lastDrawingImageW;
-                photoImageFromHeight = lastDrawingImageH;
-                photoImageFromCenterX = lastDrawingImageX + lastDrawingImageW / 2f;
-                photoImageFromCenterY = lastDrawingImageY + lastDrawingImageH / 2f;
-                changed = true;
-            }
-            animateMonoforumPadding = false;
-            if (topicSeparatorTopPadding != lastDrawnMonoforumPadding) {
-                needsStopClipping = true;
-                animateMonoforumPaddingFrom = lastDrawnMonoforumPadding;
-                animateMonoforumPadding = true;
-                changed = true;
-            }
-
-            animateStarsPriceTopPadding = false;
-            if (starsPriceTopPadding != lastDrawnStarsPriceTopPadding) {
-                animateStarsPriceTopPaddingFrom = lastDrawnStarsPriceTopPadding;
-                animateStarsPriceTopPadding = true;
-                changed = true;
-            }
-
-            animateStarsPriceText = false;
-            if ((starsPriceText != null) != lastDrawnStarsPriceText) {
-                animateStarsPriceText = true;
-                changed = true;
-            }
-
-            animateBottomActionPadding = false;
-            if (bottomActionPadding != lastDrawnBottomActionPadding) {
-                animateBottomActionPaddingFrom = lastDrawnBottomActionPadding;
-                animateBottomActionPadding = true;
-                changed = true;
-            }
-
-            animateBottomActionText = false;
-            if ((bottomActionText != null) != lastDrawnBottomActionText) {
-                animateBottomActionText = true;
-                changed = true;
-            }
-
-            animateRecommendationsExpanded = false;
-            final boolean channelsExpanded = currentMessageObject.type == MessageObject.TYPE_JOINED_CHANNEL && channelRecommendationsCell != null && channelRecommendationsCell.isExpanded();
-            if (channelsExpanded != lastDrawingRecommendationsExpanded) {
-                animateRecommendationsExpanded = true;
-                animateFromRecommendationsExpanded = lastDrawingRecommendationsExpanded;
-                changed = true;
-            }
-
-            animateLinkAbove = false;
-            if (linkPreviewAbove != lastDrawingLinkAbove) {
-                animateLinkAbove = true;
-                changed = true;
-            }
-
-            animateMediaAbove = false;
-            if (captionAbove != lastDrawingMediaAbove) {
-                animateMediaAbove = true;
-                changed = true;
-            }
-
-            animateLinkPreviewHeight = false;
-            if (hasLinkPreview && linkPreviewHeight != lastDrawingLinkPreviewHeight) {
-                animateLinkPreviewHeight = true;
-                animateFromLinkPreviewHeight = lastDrawingLinkPreviewHeight;
-                changed = true;
-            }
-
-            animateUseTranscribeButton = false;
-            if (useTranscribeButton != lastUseTranscribeButton) {
-                animateUseTranscribeButton = true;
-                changed = true;
-            }
-
-            boolean summarized = currentMessageObject != null ? currentMessageObject.summarized : false;
-            if (captionLayout != lastDrawingCaptionLayout) {
-                String oldCaption = lastDrawingCaptionLayout == null ? null : lastDrawingCaptionLayout.text.toString();
-                String currentCaption = captionLayout == null ? null : captionLayout.text.toString();
-                if (
-                    (lastDrawingSideMenuEnabled != isSideMenuEnabled || lastDrawingSummarized != summarized) && (captionLayout == null ? 0 : captionLayout.textWidth) != (lastDrawingCaptionLayout == null ? 0 : lastDrawingCaptionLayout.textWidth) ||
-                    (currentCaption == null) != (oldCaption == null) ||
-                    (oldCaption != null && !oldCaption.equals(currentCaption))
-                ) {
-                    animateReplaceCaptionLayout = true;
-                    animateOutCaptionLayout = lastDrawingCaptionLayout;
-                    animateOutAnimateEmoji = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, ChatMessageCell.this, null, animateOutCaptionLayout == null ? null : animateOutCaptionLayout.textLayoutBlocks);
-                    animatedEmojiStack = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, ChatMessageCell.this, animatedEmojiStack, captionLayout == null ? null : captionLayout.textLayoutBlocks);
-                    if (lastDrawingSideMenuEnabled != isSideMenuEnabled || lastDrawingSummarized != summarized) {
-                        moveCaption = true;
-                        captionFromX = lastDrawingCaptionX;
-                        captionFromY = lastDrawingCaptionY;
-                    }
-                    changed = true;
-                } else {
-                    updateCaptionLayout();
-                    if (lastDrawingCaptionX != captionX || lastDrawingCaptionY != captionY) {
-                        moveCaption = true;
-                        captionFromX = lastDrawingCaptionX;
-                        captionFromY = lastDrawingCaptionY;
-                        changed = true;
-                    }
-                }
-            } else if (captionLayout != null && lastDrawingCaptionLayout != null) {
-                updateCaptionLayout();
-                if (lastDrawingCaptionX != captionX || lastDrawingCaptionY != captionY) {
-                    moveCaption = true;
-                    captionFromX = lastDrawingCaptionX;
-                    captionFromY = lastDrawingCaptionY;
-                    changed = true;
-                }
-            }
-            if (!lastDrawBotButtons.isEmpty() || !botButtons.isEmpty()) {
-                if (lastDrawBotButtons.size() != botButtons.size()) {
-                    animateBotButtonsChanged = true;
-                }
-                if (!animateBotButtonsChanged) {
-                    for (int i = 0; i < botButtons.size(); i++) {
-                        BotButton button1 = botButtons.get(i);
-                        BotButton button2 = lastDrawBotButtons.get(i);
-                        if (button1.isSeparator || button2.isSeparator) {
-                            continue;
-                        }
-
-                        if (Math.abs(button1.x - button2.x) > 0.01f || Math.abs(button1.width - button2.width) > 0.01f || !TextUtils.equals(button1.title.getText(), button2.title.getText())) {
-                            animateBotButtonsChanged = true;
-                            break;
-                        }
-                    }
-                }
-                if (animateBotButtonsChanged) {
-                    transitionBotButtons.addAll(lastDrawBotButtons);
-                }
-            }
-            if (lastDrawnWidthForButtons != widthForButtons) {
-                animateFromWidthForButton = lastDrawnWidthForButtons;
-                animateWidthForButton = true;
-            }
-
-            if (documentAttachType == DOCUMENT_ATTACH_TYPE_MUSIC || documentAttachType == DOCUMENT_ATTACH_TYPE_AUDIO || documentAttachType == DOCUMENT_ATTACH_TYPE_DOCUMENT) {
-                if (buttonX != lastButtonX || buttonY != lastButtonY) {
-                    animateFromButtonX = lastButtonX;
-                    animateFromButtonY = lastButtonY;
-                    animateButton = true;
-                    changed = true;
-                }
-            }
-            
-            if (mediaOffsetY != lastMediaOffsetY) {
-                animateFromMediaOffsetY = lastMediaOffsetY;
-                animateMediaOffsetY = true;
-                changed = true;
-            }
-
-            boolean timeDrawablesIsChanged = false;
-
-            if (lastIsPinned != isPinned) {
-                animatePinned = true;
-                changed = true;
-                timeDrawablesIsChanged = true;
-                accessibilityText = null;
-            }
-
-            if ((lastRepliesLayout != null || repliesLayout != null) && lastRepliesCount != getRepliesCount()) {
-                animateRepliesLayout = lastRepliesLayout;
-                animateReplies = true;
-                changed = true;
-                timeDrawablesIsChanged = true;
-                accessibilityText = null;
-            }
-
-            if (lastViewsLayout != null && this.lastViewsCount != getMessageObject().messageOwner.views) {
-                animateViewsLayout = lastViewsLayout;
-                changed = true;
-                timeDrawablesIsChanged = true;
-                accessibilityText = null;
-            }
-
-            if (commentLayout != null && lastCommentsCount != getRepliesCount()) {
-                if (lastCommentLayout != null && !TextUtils.equals(lastCommentLayout.getText(), commentLayout.getText())) {
-                    animateCommentsLayout = lastCommentLayout;
-                } else {
-                    animateCommentsLayout = null;
-                }
-                animateTotalCommentWidth = lastTotalCommentWidth;
-                animateCommentX = lastCommentX;
-                animateCommentArrowX = lastCommentArrowX;
-                animateCommentUnreadX = lastCommentUnreadX;
-                animateCommentDrawUnread = lastCommentDrawUnread;
-                animateDrawCommentNumber = lastDrawCommentNumber;
-                animateComments = true;
-                changed = true;
-            }
-
-            if (!TextUtils.equals(lastSignMessage, lastPostAuthor)) {
-                animateSign = true;
-                animateNameX = nameX;
-                changed = true;
-            }
-
-            if (lastDrawTime == forceNotDrawTime) {
-                animateDrawingTimeAlpha = true;
-                animateViewsLayout = null;
-                changed = true;
-            } else if (lastShouldDrawTimeOnMedia != shouldDrawTimeOnMedia()) {
-                animateEditedEnter = false;
-                animateShouldDrawTimeOnMedia = true;
-                animateFromTimeX = lastTimeX;
-                animateTimeLayout = lastTimeLayout;
-                animateTimeWidth = lastTimeWidth;
-                changed = true;
-            } else if (timeDrawablesIsChanged || Math.abs(timeX - lastTimeX) > 1 && lastDrawingSideMenuEnabled == isSideMenuEnabled) {
-                shouldAnimateTimeX = true;
-                animateTimeWidth = lastTimeWidth;
-                animateFromTimeX = lastTimeX;
-                animateFromTimeXViews = lastTimeXViews;
-                animateFromTimeXReplies = lastTimeXReplies;
-                animateFromTimeXPinned = lastTimeXPinned;
-            }
-
-            if (lastShouldDrawMenuDrawable != shouldDrawMenuDrawable()) {
-                animateShouldDrawMenuDrawable = true;
-            }
-
-            if (lastLocatinIsExpired != locationExpired) {
-                animateLocationIsExpired = true;
-            }
-
-            if (lastIsPlayingRound != isPlayingRound) {
-                animatePlayingRound = true;
-                changed = true;
-            }
-
-            if (lastDrawingTextY != textY) {
-                animateTextY = true;
-                animateFromTextY = lastDrawingTextY;
-                changed = true;
-            }
-
-            if (lastDrawingLinkPreviewY != linkPreviewY) {
-                animateLinkPreviewY = true;
-                animateFromLinkPreviewY = lastDrawingLinkPreviewY;
-                changed = true;
-            }
-
-            if (lastDrawingPollAddOptionHeight != pollAddButtonHeight) {
-                animatePollAddOptionHeight = true;
-                animatePollAddOptionHeightFrom = lastDrawingPollAddOptionHeight;
-                changed = true;
-            }
-
-            if (lastDrawingFactCheckHeight != factCheckHeight) {
-                animateFactCheckHeight = true;
-                animateFactCheckHeightFrom = lastDrawingFactCheckHeight;
-                changed = true;
-            }
-            if (lastDrawingFactCheckExpanded != (getPrimaryMessageObject() != null && getPrimaryMessageObject().factCheckExpanded)) {
-                animateFactCheckExpanded = true;
-                changed = true;
-            }
-            if (lastDrawingFactCheck != hasFactCheck) {
-                animateFactCheck = true;
-                changed = true;
-            }
-            if (lastDrawingSummaryReply != drawSummaryReply) {
-                animateSummaryReply = true;
-                changed = true;
-            }
-
-            if (!MessageObject.expandedQuotesEquals(lastDrawingExpandedQuotes, currentMessageObject != null ? currentMessageObject.expandedQuotes : null)) {
-                animateExpandedQuotes = true;
-                animateExpandedQuotesFrom = lastDrawingExpandedQuotes;
-                changed = true;
-            }
-
-            if (lastDrawingExpandedExplanation != (currentMessageObject != null && currentMessageObject.expandedExplanation)) {
-                animateExpandedExplanation = true;
-                expandedExplanationFrom = lastDrawingExpandedExplanation;
-                changed = true;
-            }
-
-            if (currentMessageObject != null && lastDrawnForwardedName != currentMessageObject.needDrawForwarded()) {
-                animateForwardedLayout = true;
-                animatingForwardedNameLayout[0] = lastDrawnForwardedNameLayout[0];
-                animatingForwardedNameLayout[1] = lastDrawnForwardedNameLayout[1];
-                animateForwardNameX = lastForwardNameX;
-                animateForwardedNamesOffset = lastForwardedNamesOffset;
-                animateForwardNameWidth = lastForwardNameWidth;
-                changed = true;
-            } else if (lastNamesOffset != namesOffset) {
-                animateNamesOffset = true;
-                animateNamesOffsetFrom = lastNamesOffset;
-                changed = true;
-            }
-            updateReactionLayoutPosition();
-            if (reactionsLayoutInBubble.animateChange()) {
-                changed = true;
-            }
-            if (currentMessageObject.isRoundVideo()) {
-                float y1 = layoutHeight - dp(28 - (drawPinnedBottom ? 2 : 0));
-                if (!reactionsLayoutInBubble.isEmpty) {
-                    y1 -= reactionsLayoutInBubble.totalHeight;
-                }
-                if (y1 != lastDrawRoundVideoDotY) {
-                    animateRoundVideoDotY = true;
-                    animateFromRoundVideoDotY = lastDrawRoundVideoDotY;
-                    changed = true;
-                }
-            }
-
-            if (replyNameLayout != null && replyStartX != lastDrawReplyY && lastDrawReplyY != 0) {
-                animateReplyY = true;
-                animateFromReplyY = lastDrawReplyY;
-                changed = true;
-            }
-
-            final boolean translated = currentMessageObject != null && currentMessageObject.translated;
-            if (translated != lastDrawnTranslated) {
-                if (titleLayout != null && lastDrawnTitleLayout != null) {
-                    animateTitleLayout = lastDrawnTitleLayout;
-                    animateTitleLayoutEmoji = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, ChatMessageCell.this, false, animateTitleLayoutEmoji, animateTitleLayout);
-                    changed = true;
-                }
-            }
-
-            return changed;
-        }
-
-        public void onDetach() {
-            wasDraw = false;
-        }
-
-        public void resetAnimation() {
-            animateChange = false;
-            animatePinned = false;
-            animateBackgroundBoundsInner = false;
-            animateBackgroundWidth = false;
-            deltaLeft = 0;
-            deltaRight = 0;
-            deltaBottom = 0;
-            deltaTop = 0;
-            toDeltaLeft = 0;
-            toDeltaRight = 0;
-            if (imageChangeBoundsTransition && animateToImageW != 0 && animateToImageH != 0) {
-                photoImage.setImageCoords(animateToImageX, animateToImageY, animateToImageW, animateToImageH);
-            }
-            if (animateRadius) {
-                photoImage.setRoundRadius(animateToRadius);
-            }
-            animateToImageX = 0;
-            animateToImageY = 0;
-            animateToImageW = 0;
-            animateToImageH = 0;
-            imageChangeBoundsTransition = false;
-            changePinnedBottomProgress = 1f;
-            captionEnterProgress = 1f;
-            animateRadius = false;
-            animateChangeProgress = 1f;
-            oldProgress = 0f;
-            newProgress = 1f;
-            animateMessageText = false;
-            animateRichLayout = false;
-            animateDrawingSideMenuEnabled = false;
-            animateDrawNameLayout = false;
-            animateDrawAvatar = false;
-            animateDrawTopic = false;
-            animateOutTextBlocks = null;
-            if (animateOutRichLayout != null) {
-                animateOutRichLayout.detach(ChatMessageCell.this);
-            }
-            animateOutRichLayout = null;
-            animateEditedLayout = null;
-            animateTimeLayout = null;
-            animateEditedEnter = false;
-            animateReplaceCaptionLayout = false;
-            transformGroupToSingleMessage = false;
-            animateOutCaptionLayout = null;
-            AnimatedEmojiSpan.release(ChatMessageCell.this, animateOutAnimateEmoji);
-            animateOutAnimateEmoji = null;
-            moveCaption = false;
-            animateDrawingTimeAlpha = false;
-            transitionBotButtons.clear();
-            animateButton = false;
-            animateBotButtonsChanged = false;
-            animateWidthForButton = false;
-            animateMediaOffsetY = false;
-            animateReplyTextLayout = null;
-
-            animateReplies = false;
-            animateRepliesLayout = null;
-
-            animateComments = false;
-            animateCommentsLayout = null;
-            animateViewsLayout = null;
-            animateShouldDrawTimeOnMedia = false;
-            animateShouldDrawMenuDrawable = false;
-            shouldAnimateTimeX = false;
-            animateDrawBackground = false;
-            animateSign = false;
-            animateSmallImage = false;
-            animateMonoforumPadding = false;
-            animateStarsPriceTopPadding = false;
-            animateStarsPriceText = false;
-            animateBottomActionText = false;
-            animateBottomActionPadding = false;
-            needsStopClipping = false;
-            animateLinkAbove = false;
-            animateMediaAbove = false;
-            animateRecommendationsExpanded = false;
-            animateDrawingTimeAlpha = false;
-            animateLocationIsExpired = false;
-            animatePlayingRound = false;
-            animateTextY = false;
-            animateLinkPreviewY = false;
-            animateFactCheckHeight = false;
-            animateFactCheckExpanded = false;
-            animateExpandedQuotes = false;
-            animateExpandedExplanation = false;
-            animateFactCheck = false;
-            animateSummaryReply = false;
-            animateForwardedLayout = false;
-            animateNamesOffset = false;
-            animatingForwardedNameLayout[0] = null;
-            animatingForwardedNameLayout[1] = null;
-            animateRoundVideoDotY = false;
-            animateReplyY = false;
-            reactionsLayoutInBubble.resetAnimation();
-            animateTitleLayout = null;
-            AnimatedEmojiSpan.release(ChatMessageCell.this, animateTitleLayoutEmoji);
-        }
-
-        public boolean supportChangeAnimation() {
-            return true;
-        }
-
-        public int createStatusDrawableParams() {
-            if (currentMessageObject.isOutOwner()) {
-                boolean drawCheck1 = false;
-                boolean drawCheck2 = false;
-                boolean drawClock = false;
-                boolean drawError = false;
-
-                if (currentMessageObject.isSending() || currentMessageObject.isEditing()) {
-                    drawCheck2 = false;
-                    drawClock = true;
-                    drawError = false;
-                } else if (currentMessageObject.isSendError()) {
-                    drawCheck2 = false;
-                    drawClock = false;
-                    drawError = true;
-                } else if (currentMessageObject.isSent()) {
-                    if (!currentMessageObject.scheduled && !currentMessageObject.isUnread()) {
-                        drawCheck1 = true;
-                    } else {
-                        drawCheck1 = false;
-                    }
-                    drawCheck2 = true;
-                    drawClock = false;
-                    drawError = false;
-                }
-                if (currentMessageObject.notime || currentMessageObject.isQuickReply()) {
-                    drawCheck1 = false;
-                    drawCheck2 = false;
-                    drawClock = false;
-                }
-                return (drawCheck1 ? 1 : 0) | (drawCheck2 ? 2 : 0) | (drawClock ? 4 : 0) | (drawError ? 8 : 0);
-            } else {
-                boolean drawClock = currentMessageObject.isSending() || currentMessageObject.isEditing();
-                boolean drawError = currentMessageObject.isSendError();
-
-                return (drawClock ? 4 : 0) | (drawError ? 8 : 0);
-            }
+        public TransitionParams() {
+            super(ChatMessageCell.this);
         }
     }
 
@@ -29568,7 +28544,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return Theme.getColor(key, resourcesProvider);
     }
 
-    private Drawable getThemedDrawable(String key) {
+    public Drawable getThemedDrawable(String key) {
         Drawable drawable = resourcesProvider != null ? resourcesProvider.getDrawable(key) : null;
         return drawable != null ? drawable : Theme.getThemeDrawable(key);
     }
@@ -29610,7 +28586,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     private ColorFilter[] adaptiveEmojiColorFilter;
     private int[] adaptiveEmojiColor;
-    private ColorFilter getAdaptiveEmojiColorFilter(int n, int color) {
+    public ColorFilter getAdaptiveEmojiColorFilter(int n, int color) {
         if (adaptiveEmojiColorFilter == null) {
             adaptiveEmojiColor = new int[3];
             adaptiveEmojiColorFilter = new ColorFilter[3];
@@ -30176,11 +29152,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return false;
     }
 
-    public float getCompactLeft() {
-        return 0f;
+    public int getCompactLeft() {
+        return 0;
     }
 
-    public float getCompactRight() {
+    public int getCompactRight() {
         return getMeasuredWidth();
     }
 

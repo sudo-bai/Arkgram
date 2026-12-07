@@ -2554,7 +2554,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
         final boolean hasRotation = compassHeading != null && compassHeading.hasHeading();
         try {
             if (myDirectionMarker == null) {
-                final IMapsProvider.IMarkerOptions options = ApplicationLoader.getMapsProvider().onCreateMarkerOptions()
+                final IMapsProvider.IMarkerOptions options = ApplicationLoader.getMapsProvider().onCreateMarkerOptions(null)
                     .position(new IMapsProvider.LatLng(myLocation.getLatitude(), myLocation.getLongitude()))
                     .flat(true)
                     .anchor(0.5f, 0.5f)
@@ -2568,7 +2568,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
                 return;
             }
             if (hasRotation != myHasRotation) {
-                myDirectionMarker.setIcon(hasRotation ? R.drawable.map_pin_cone2 : R.drawable.map_pin_circle);
+                myDirectionMarker.setIcon(getResources(), hasRotation ? R.drawable.map_pin_cone2 : R.drawable.map_pin_circle);
                 myHasRotation = hasRotation;
             }
             myDirectionMarker.setRotation(hasRotation ? compassHeading.getHeading() : 0);

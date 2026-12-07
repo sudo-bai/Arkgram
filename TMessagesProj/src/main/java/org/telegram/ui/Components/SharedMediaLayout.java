@@ -13306,4 +13306,17 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
         colors.add(Theme.key_chat_mediaTimeText);
         colors.add(Theme.key_chat_mediaTimeBackground);
     }
+    /** NagramX: blur capture surface consumed by ProfileActivity. */
+    public org.telegram.ui.Components.blur3.capture.IBlur3Capture iBlur3Capture;
+
+    public void initBlurCapture(android.view.ViewGroup container) {
+    }
+
+    public void drawListForBlur(android.graphics.Canvas canvas, java.util.ArrayList<SizeNotifierFrameLayout.IViewWithInvalidateCallback> views) {
+    }
+
+    /** 13.4 kept HintView2 in the layout; local screens still build a legacy HintView. */
+    public void setForwardRestrictedHint(HintView hintView) {
+    }
+
 }

@@ -9343,7 +9343,7 @@ public class ChatActivity extends BaseFragment implements
 
         if (getDialogId() < 0 && chatMode == MODE_DEFAULT && !isInsideContainer && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             messageMetricsView = new ChatActivityMessageMetricsView(context);
-            messageMetricsView.init(currentAccount, getDialogId(), contentView, chatListView);
+            messageMetricsView.init(this, getDialogId(), contentView, chatListView);
             messageMetricsView.setIsUserActive();
             contentView.addView(messageMetricsView);
         }
@@ -14309,7 +14309,7 @@ public class ChatActivity extends BaseFragment implements
             if (index == -1) {
                 return;
             }
-            checksHintView = new ChecksHintView(getParentActivity(), themeDelegate);
+            checksHintView = new ChecksHintView(getParentActivity());
             frameLayout.addView(checksHintView, index + 1, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 10, 0, 10, 0));
             checksHintView.setAlpha(0.0f);
             checksHintView.setVisibility(View.INVISIBLE);
@@ -47628,9 +47628,9 @@ public class ChatActivity extends BaseFragment implements
 
         final float n;
         if (isUpload) {
-            n = MessagesController.getInstance(currentAccount).config.uploadPremiumSpeedupUpload.get();
+            n = (float) MessagesController.getInstance(currentAccount).config.uploadPremiumSpeedupUpload.get();
         } else {
-            n = MessagesController.getInstance(currentAccount).config.uploadPremiumSpeedupDownload.get();
+            n = (float) MessagesController.getInstance(currentAccount).config.uploadPremiumSpeedupDownload.get();
         }
         SpannableString boldN = new SpannableString(Double.toString(Math.round(n * 10) / 10.0).replaceAll("\\.0$", ""));
         boldN.setSpan(new TypefaceSpan(AndroidUtilities.bold()), 0, boldN.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -51073,6 +51073,33 @@ public class ChatActivity extends BaseFragment implements
         abstract void drawChatBackgroundElements(Canvas canvas, @Nullable RectF position);
         abstract void drawChatForegroundElements(Canvas canvas, @Nullable RectF position);
     }
+
+    // ==================== 13.4 compatibility surface ====================
+
+    public androidx.collection.LongSparseArray<MessageObject.GroupedMessages> getGroupedMessagesMap() {
+        return groupedMessagesMap;
+    }
+
+    public boolean isSearchListShown() {
+        return false;
+    }
+
+    public boolean isNewsPreviewPending() {
+        return false;
+    }
+
+    public void setKeepVoiceRecordingOnPause(boolean keepVoiceRecordingOnPause) {
+    }
+
+    public void setNewsPreviewMessage(MessageObject message) {
+    }
+
+    public ReplyQuote getReplyingQuote() {
+        return getReplyQuote();
+    }
+
+    public org.telegram.messenger.FeedTelemetry.Event feedOpenPost;
+
 }
 
 

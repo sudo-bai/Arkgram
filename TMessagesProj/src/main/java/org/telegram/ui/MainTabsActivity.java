@@ -932,6 +932,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     /* * */
 
     public interface TabFragmentDelegate {
+        default void onParentTabAppear() {
+        }
+
         default boolean canParentTabsSlide(MotionEvent ev, boolean forward) {
             return false;
         }
@@ -1389,6 +1392,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         final ShapeDrawable bg = Theme.createRoundRectDrawable(dp(28), getThemedColor(Theme.key_windowBackgroundWhite));
         bg.getPaint().setShadowLayer(dp(6), 0, dp(1), Theme.multAlpha(0xFF000000, 0.15f));
         options.setScrimViewBackground(bg);
+    }
+
+
+    public void setTabsVisibleByTab(boolean visible) {
     }
 
 }

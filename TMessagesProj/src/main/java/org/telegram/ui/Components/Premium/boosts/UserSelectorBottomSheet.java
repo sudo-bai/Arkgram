@@ -96,6 +96,7 @@ public class UserSelectorBottomSheet extends BottomSheetWithRecyclerListView imp
     public static final int TYPE_STARS = 1;
     public static final int TYPE_STAR_GIFT = 2;
     public static final int TYPE_CALL = 4;
+    public static final int TYPE_BIRTHDAY = 5;
 
     private static final int BOTTOM_HEIGHT_DP = 60;
 
@@ -1130,5 +1131,17 @@ public class UserSelectorBottomSheet extends BottomSheetWithRecyclerListView imp
             params.allowNestedScroll = false;
             getBaseFragment().showAsSheet(new PrivacyControlActivity(PrivacyControlActivity.PRIVACY_RULES_TYPE_BIRTHDAY), params);
         }, false, false, resourcesProvider).show();
+    }
+
+    /** 13.4: opens the birthday picker for the current account. */
+    public static UserSelectorBottomSheet open(int currentAccount, BirthdayController.BirthdayState state) {
+        Context context = LaunchActivity.instance;
+        if (context == null) {
+            return null;
+        }
+        UserSelectorBottomSheet sheet = new UserSelectorBottomSheet(context, currentAccount,
+                UserConfig.getInstance(currentAccount).getClientUserId(), state, TYPE_BIRTHDAY, false, null);
+        sheet.show();
+        return sheet;
     }
 }

@@ -640,4 +640,10 @@ public class ProfileGalleryBlurView extends View {
                 return 8;
         }
     }
+    /** NagramX: legacy blur hooks kept for ProfileActivity's glass pipeline. */
+    public void setActionsView(org.telegram.ui.Components.ProfileActionsView actionsView) {
+    }
+
+    public void setMusicView(org.telegram.ui.Components.ProfileMusicView musicView) {
+    }
 }

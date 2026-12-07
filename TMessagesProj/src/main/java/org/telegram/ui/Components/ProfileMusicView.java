@@ -396,4 +396,7 @@ public class ProfileMusicView extends View {
 
         canvas.restore();
     }
+    /** NagramX: legacy blur hook kept for ProfileActivity's glass pipeline. */
+    public void drawingBlur(boolean drawingBlur) {
+    }
 }

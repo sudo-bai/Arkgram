@@ -117,7 +117,12 @@ public class TopicsTabsView extends FrameLayout implements NotificationCenter.No
     private long animateFromSelectedTopicId;
 
     /** Without the tabs it only keeps the topic chosen, for the sidebar. */
-    public TopicsTabsView(Context context, BaseFragment fragment, int currentAccount, long dialogId, boolean tabsEnabled, Theme.ResourcesProvider resourcesProvider) {
+    
+    public TopicsTabsView(android.content.Context context, org.telegram.ui.ActionBar.BaseFragment fragment, int currentAccount, long dialogId, org.telegram.ui.ActionBar.Theme.ResourcesProvider resourcesProvider) {
+        this(context, fragment, currentAccount, dialogId, false, resourcesProvider);
+    }
+
+public TopicsTabsView(Context context, BaseFragment fragment, int currentAccount, long dialogId, boolean tabsEnabled, Theme.ResourcesProvider resourcesProvider) {
         super(context);
 
         this.fragment = fragment;

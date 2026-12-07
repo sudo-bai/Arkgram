@@ -11975,6 +11975,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             dialog_id,
             replyingMessageObject,
             getThreadMessage(),
+            null,
             notify,
             scheduleDate,
             scheduleRepeatPeriod,
@@ -17023,4 +17024,16 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (!NekoConfig.disableVibration.Bool()) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
     }
 }
+
+
+    public boolean isAiSendRecent() {
+        return false;
+    }
+
+    public int getRestingFieldHeight() {
+        return 0;
+    }
+
+    public void onRichEditorSent(boolean edited, int start, int end) {
+    }
 

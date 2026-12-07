@@ -14848,4 +14848,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         return shouldShowIdleSearchField() ? dp(SEARCH_FIELD_HEIGHT) : 0;
     }
 
+    /** 13.4 helper: whether the given dialogs type renders the unread-only feed. */
+    public boolean isDialogsTypeUnreadOnly(int dialogsType) {
+        return false;
+    }
 }

@@ -7420,4 +7420,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             audio = null;
         }
     }
+
+    public static AlbumEntry allMediaAlbumEntry;
+
 }

@@ -774,7 +774,12 @@ public class TONIntroActivity extends GradientHeaderActivity implements Notifica
             NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.starBalanceUpdated);
         }
 
-        public StarsNeededSheet(
+        
+        public StarsNeededSheet(Context context, Theme.ResourcesProvider resourcesProvider, AmountUtils.Amount requiredAmount, boolean showTonIntro, Runnable whenPurchased) {
+            this(context, resourcesProvider, requiredAmount, whenPurchased);
+        }
+
+public StarsNeededSheet(
             Context context,
             Theme.ResourcesProvider resourcesProvider,
             AmountUtils.Amount requiredAmount,

@@ -1318,4 +1318,7 @@ public class ProfileActionsView extends View {
         }
         return accessibilityNodeProvider;
     }
+    /** NagramX: legacy blur hook kept for ProfileActivity's glass pipeline. */
+    public void drawingBlur(boolean drawingBlur) {
+    }
 }
