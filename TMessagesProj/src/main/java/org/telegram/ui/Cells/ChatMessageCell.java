@@ -297,7 +297,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private final PostRunnableHolder postRunnableHolder = new PostRunnableHolder();
 
     public RadialProgress2 getRadialProgress() {
-        public return radialProgress;
+        return radialProgress;
     }
 
     boolean enterTransitionInProgress;
@@ -1114,7 +1114,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     public boolean attachedToWindow;
     public boolean isCellAttachedToWindow() {
-        public return attachedToWindow;
+        return attachedToWindow;
     }
 
     private boolean isUpdating;
@@ -1145,11 +1145,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     public float lastTouchY;
 
     public float getLastTouchX() {
-        public return lastTouchX;
+        return lastTouchX;
     }
 
     public float getLastTouchY() {
-        public return lastTouchY;
+        return lastTouchY;
     }
 
     private boolean drawMediaCheckBox;
@@ -2096,7 +2096,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public Theme.ResourcesProvider getResourcesProvider() {
-        public return resourcesProvider;
+        return resourcesProvider;
     }
 
     private void createPollUI(int answersCount) {
@@ -6374,7 +6374,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public ImageReceiver getBlurredPhotoImage() {
-        public return blurredPhotoImage;
+        return blurredPhotoImage;
     }
 
     public int getNoSoundIconCenterX() {
@@ -6406,11 +6406,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public TLRPC.User getCurrentUser() {
-        public return currentUser;
+        return currentUser;
     }
 
     public TLRPC.Chat getCurrentChat() {
-        public return currentChat;
+        return currentChat;
     }
 
     @Override
@@ -12949,7 +12949,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             int durationWidth = (int) Math.ceil(Theme.chat_audioTimePaint.measureText(durationString));
             widthBeforeNewTimeLine = backgroundWidth - dp(10 + 76) - durationWidth;
             availableTimeWidth = backgroundWidth - dp(28);
-            public return durationWidth;
+            return durationWidth;
         } else if (MessageObject.isGifDocument(documentAttach, messageObject.hasValidGroupId())) {
             documentAttachType = DOCUMENT_ATTACH_TYPE_GIF;
             if (!messageObject.needDrawBluredPreview()) {
@@ -18555,7 +18555,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public ChatMessageCellDelegate getDelegate() {
-        public return delegate;
+        return delegate;
     }
 
     public void setAllowAssistant(boolean value) {
@@ -22106,11 +22106,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public float getSideButtonStartX() {
-        public return sideStartX;
+        return sideStartX;
     }
 
     public float getSideButtonStartY() {
-        public return sideStartY;
+        return sideStartY;
     }
 
     public void setTimeAlpha(float value) {
@@ -23393,7 +23393,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public boolean hasCommentLayout() {
-        public return drawCommentButton;
+        return drawCommentButton;
     }
 
 
@@ -23406,11 +23406,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public float getExplanationX() {
-        public return lastDrawExplanationX;
+        return lastDrawExplanationX;
     }
 
     public float getExplanationY() {
-        public return lastDrawExplanationY;
+        return lastDrawExplanationY;
     }
 
     public void setDrawSelectionBackground(boolean value) {
@@ -26901,7 +26901,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public TLRPC.Document getStreamingMedia() {
-        public return documentAttachType == DOCUMENT_ATTACH_TYPE_VIDEO || documentAttachType == DOCUMENT_ATTACH_TYPE_ROUND || documentAttachType == DOCUMENT_ATTACH_TYPE_GIF ? documentAttach : null;
+        return documentAttachType == DOCUMENT_ATTACH_TYPE_VIDEO || documentAttachType == DOCUMENT_ATTACH_TYPE_ROUND || documentAttachType == DOCUMENT_ATTACH_TYPE_GIF ? documentAttach : null;
     }
 
     public boolean drawPinnedBottom() {
@@ -26967,11 +26967,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public MessageObject.GroupedMessages getCurrentMessagesGroup() {
-        public return currentMessagesGroup;
+        return currentMessagesGroup;
     }
 
     public MessageObject.GroupedMessagePosition getCurrentPosition() {
-        public return currentPosition;
+        return currentPosition;
     }
 
     public int getLayoutHeight() {
@@ -27156,7 +27156,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public StaticLayout getDescriptionlayout() {
-        public return descriptionLayout;
+        return descriptionLayout;
     }
 
     public float getDescriptionLayoutX() {
@@ -27408,7 +27408,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public SeekBarWaveform getSeekBarWaveform() {
-        public return seekBarWaveform;
+        return seekBarWaveform;
     }
 
     private class MessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
