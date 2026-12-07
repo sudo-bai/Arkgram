@@ -1052,13 +1052,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     private boolean playedDice;
     private long starsPrice;
-    private Text starsPriceText;
+    Text starsPriceText;
     private LinkPath starsPriceTextPath;
     private CornerPathEffect starsPriceTextPathEffect;
     public int starsPriceTopPadding;
 
     private long diceStakeOutcome;
-    private Text bottomActionText;
+    Text bottomActionText;
     private LinkPath bottomActionTextPath;
     private CornerPathEffect bottomActionTextPathEffect;
     public int bottomActionPadding;
@@ -1083,7 +1083,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     public int textX;
     private int unmovedTextX;
-    private int linkPreviewY;
+    int linkPreviewY;
     private int factCheckY;
     public int textY;
     public int totalHeight;
@@ -1123,7 +1123,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private RadialProgress2 videoRadialProgress;
     private boolean drawRadialCheckBackground;
     private int[] pollPhotoImageRadius = new int[4];
-    private ImageReceiver photoImage;
+    ImageReceiver photoImage;
     private ImageReceiver blurredPhotoImage;
     private ColorMatrixColorFilter fancyBlurFilter;
     private AvatarDrawable contactAvatarDrawable;
@@ -1167,7 +1167,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private LoadingDrawable forwardLoading;
     public boolean linkPreviewAbove;
     public boolean captionAbove;
-    private boolean isSmallImage;
+    boolean isSmallImage;
     private boolean drawImageButton;
     private boolean drawVideoImageButton;
     private long lastLoadingSizeTotal;
@@ -1201,7 +1201,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private int factCheckTextLayoutLeft;
     private int factCheckTextLayoutHeight;
     private int factCheckText2LayoutLeft;
-    private int pollAddButtonHeight;
+    int pollAddButtonHeight;
     private int factCheckHeight;
     private int factCheckWidth;
     private boolean hasLinkPreview;
@@ -1210,7 +1210,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private boolean hasInvoicePreview;
     private boolean hasInvoicePrice;
     public int linkPreviewHeight;
-    private int mediaOffsetY;
+    int mediaOffsetY;
     private int descriptionY;
     private int durationWidth;
     private int photosCountWidth;
@@ -1226,7 +1226,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private float titleLabelLayoutWidth, titleLabelLayoutHeight, titleLabelX, titleLabelY;
     private boolean isTitleLabelPressed;
     private ButtonBounce titleLabelBounce;
-    private StaticLayout titleLayout;
+    StaticLayout titleLayout;
     private StaticLayout descriptionLayout;
     private StaticLayout videoInfoLayout;
     private StaticLayout photosCountLayout;
@@ -1293,7 +1293,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private StaticLayout docTitleLayout;
     private int docTitleWidth;
     private int docTitleOffsetX;
-    private boolean locationExpired;
+    boolean locationExpired;
 
     private AvatarsDrawable groupCallParticipantsAvatars;
     private Text groupCallParticipantsText;
@@ -1312,7 +1312,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private Drawable closeExplanationDrawable;
     private int closeExplanationDrawableColor;
     private int captionOffsetX;
-    private float captionX;
+    float captionX;
     public float captionY;
     private int captionHeight;
     private int captionWidth;
@@ -1339,8 +1339,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     private boolean wasSending;
     private boolean checkOnlyButtonPressed;
-    private int buttonX;
-    private int buttonY;
+    int buttonX;
+    int buttonY;
     private int videoButtonX;
     private int videoButtonY;
     private int buttonState;
@@ -1411,7 +1411,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private int seekBarX;
     private int seekBarY;
 
-    private boolean useTranscribeButton;
+    boolean useTranscribeButton;
     public TranscribeButton transcribeButton;
     private float transcribeX, transcribeY;
 
@@ -1489,7 +1489,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private int closeExplanationY;
     private boolean closeExplanationPressed;
 
-    private String lastPostAuthor;
+    String lastPostAuthor;
     private TLRPC.Message lastReplyMessage;
 
     private boolean hasPsaHint;
@@ -1503,13 +1503,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     private boolean autoPlayingMedia;
 
-    private ArrayList<BotButton> botButtons = new ArrayList<>();
+    ArrayList<BotButton> botButtons = new ArrayList<>();
     private Path botButtonPath = new Path();
     private float[] botButtonRadii = new float[8];
     private HashMap<String, BotButton> botButtonsByData = new HashMap<>();
     private HashMap<String, BotButton> botButtonsByPosition = new HashMap<>();
     private String botButtonsLayout;
-    private int widthForButtons;
+    int widthForButtons;
     private boolean drawStartBotTopic;
     private boolean drawContinueBotTopic;
     private int pressedBotButton;
@@ -1519,7 +1519,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     private boolean checkFileLoad;
     private boolean wasAllChats;
-    private MessageObject currentMessageObject;
+    MessageObject currentMessageObject;
     private MessageObject messageObjectToSet;
     private MessageObject.GroupedMessages groupedMessagesToSet;
     private boolean topNearToSet;
@@ -1571,7 +1571,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private boolean forcedLayout;
     public boolean isAvatarVisible;
     private boolean isThreadPost;
-    private boolean drawBackground = true;
+    boolean drawBackground = true;
     private int substractBackgroundHeight;
     private boolean allowAssistant;
     public MessageDrawable currentBackgroundDrawable;
@@ -1612,15 +1612,15 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private ImageReceiver[] commentAvatarImages;
     private AvatarDrawable[] commentAvatarDrawables;
     private boolean[] commentAvatarImagesVisible;
-    private StaticLayout commentLayout;
+    StaticLayout commentLayout;
     private AnimatedNumberLayout commentNumberLayout;
-    private boolean drawCommentNumber;
-    private int commentArrowX;
-    private int commentUnreadX;
-    private boolean commentDrawUnread;
+    boolean drawCommentNumber;
+    int commentArrowX;
+    int commentUnreadX;
+    boolean commentDrawUnread;
     private int commentWidth;
-    private int commentX;
-    private int totalCommentWidth;
+    int commentX;
+    int totalCommentWidth;
     private int commentNumberWidth;
     private boolean drawCommentButton;
     private Rect commentButtonRect = new Rect();
@@ -1654,7 +1654,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private int replyNameWidth;
     private int replyNameOffset;
     private int replyTextWidth;
-    private int replyTextHeight;
+    int replyTextHeight;
     public int replyTextOffset;
     public boolean replyTextRTL;
     public boolean needReplyImage;
@@ -1718,14 +1718,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private float nameX;
     private float nameY;
     private boolean drawName;
-    private boolean drawNameLayout;
-    private boolean drawNameAvatar;
+    boolean drawNameLayout;
+    boolean drawNameAvatar;
 
     private float ephemeralX, ephemeralY;
     private StaticLayout ephemeralLayout;
     private int ephemeralWidth;
 
-    private boolean drawTopic;
+    boolean drawTopic;
     private TopicButton topicButton;
 
     private AvatarDrawable sideAvatarDrawable;
@@ -1738,10 +1738,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private ButtonBounce closeSponsoredBounce;
     private RectF closeSponsoredBounds;
 
-    private final StaticLayout[] forwardedNameLayout = new StaticLayout[2];
-    private int forwardedNameWidth;
+    final StaticLayout[] forwardedNameLayout = new StaticLayout[2];
+    int forwardedNameWidth;
     private boolean drawForwardedName;
-    private float forwardNameX;
+    float forwardNameX;
     private int forwardNameY;
     private int forwardHeight;
     private final float[] forwardNameOffsetX = new float[2];
@@ -1755,7 +1755,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     public int signWidth;
     private SpannableStringBuilder currentTimeString;
     private boolean drawTime = true;
-    private boolean forceNotDrawTime;
+    boolean forceNotDrawTime;
     private Paint drillHolePaint;
     private Path drillHolePath;
 
@@ -1786,7 +1786,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private Path unlockSpoilerPath = new Path();
     private float[] unlockSpoilerRadii = new float[8];
 
-    private StaticLayout viewsLayout;
+    StaticLayout viewsLayout;
     private int viewsTextWidth;
     private String currentViewsString;
 
@@ -1794,7 +1794,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private int forwardsTextWidth;
     private String currentForwardsString;
 
-    private StaticLayout repliesLayout;
+    StaticLayout repliesLayout;
     private int repliesTextWidth;
     private String currentRepliesString;
 
@@ -1860,7 +1860,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private float alphaInternal = 1f;
 
     public final TransitionParams transitionParams = new TransitionParams();
-    private boolean edited;
+    boolean edited;
     private boolean ayuDeleted;
     private boolean imageDrawn;
     private boolean photoImageOutOfBounds;
@@ -1908,7 +1908,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     };
     private SparseArray<Rect> accessibilityVirtualViewBounds = new SparseArray<>();
     private boolean isRoundVideo;
-    private boolean isPlayingRound;
+    boolean isPlayingRound;
     private float roundProgressAlpha;
     private float roundToPauseProgress;
     private float roundToPauseProgress2;
@@ -6238,7 +6238,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return false;
     }
 
-    private int getRepliesCount() {
+    int getRepliesCount() {
         if (currentMessagesGroup != null && !currentMessagesGroup.messages.isEmpty()) {
             MessageObject messageObject = currentMessagesGroup.messages.get(0);
             return messageObject.getRepliesCount();
@@ -16533,14 +16533,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         canvas.restore();
     }
 
-    private float isSmallImage() {
+    float isSmallImage() {
         if (transitionParams.animateSmallImage) {
             return isSmallImage ? transitionParams.animateChangeProgress : 1f - transitionParams.animateChangeProgress;
         }
         return isSmallImage ? 1f : 0f;
     }
 
-    private boolean shouldDrawMenuDrawable() {
+    boolean shouldDrawMenuDrawable() {
         return (currentMessagesGroup == null || (currentPosition.flags & MessageObject.POSITION_FLAG_TOP) != 0) && !hasLinkPreview && (currentMessageObject == null || !currentMessageObject.isRepostPreview && !currentMessageObject.isSponsored());
     }
 
@@ -28525,12 +28525,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return AndroidUtilities.displaySize.x;
     }
 
-    // 13.4.x 把 TransitionParams 抽成了独立的 ChatMessageTransitionParams；本类保留原实现但继承新类型，
-    // 以兼容上游调用点（字段同名，暂按字段隐藏处理）。
-    public class TransitionParams extends ChatMessageTransitionParams {
-        public TransitionParams() {
-            super(ChatMessageCell.this);
-        }
+    // 13.4.x 把 TransitionParams 抽成了独立的 ChatMessageTransitionParams；本类保留原实现，
+    // 由 MessageObject 侧提供旧类型重载以兼容历史调用点。
+    public class TransitionParams {
 
         public float lastDrawingImageX, lastDrawingImageY, lastDrawingImageW, lastDrawingImageH;
         public float lastDrawingCaptionX, lastDrawingCaptionY;

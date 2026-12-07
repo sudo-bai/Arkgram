@@ -1057,6 +1057,16 @@ public class MessageObject {
             return AndroidUtilities.lerp(pastCollapsed ? 1f : 0f, collapsed() ? 1f : 0f, tp.animateChangeProgress);
         }
 
+        /** 旧 TransitionParams 兼容重载（见下方 textYOffset(ChatMessageCell.TransitionParams)）。 */
+        public int height(ChatMessageCell.TransitionParams tp) {
+            return height();
+        }
+
+        /** 旧 TransitionParams 兼容重载。 */
+        public float collapsed(ChatMessageCell.TransitionParams tp) {
+            return collapsed() ? 1f : 0f;
+        }
+
         public boolean collapsed() {
             return messageObject == null || messageObject.expandedQuotes == null || !messageObject.expandedQuotes.contains(index);
         }
@@ -1077,10 +1087,20 @@ public class MessageObject {
             int h = 0;
             for (int i = 0; i < blocks.size(); ++i) {
                 TextLayoutBlock block = blocks.get(i);
+
                 if (block == this) break;
                 h += block.padTop + block.height(tp) + block.padBottom;
             }
             return h;
+        }
+
+        /**
+         * 13.4.x 把 ChatMessageCell.TransitionParams 抽成了独立的 ChatMessageTransitionParams。
+         * Arkgram 侧仍保留旧的内部类，这里提供旧类型重载，沿用无过渡版本的行为，
+         * 避免上百处历史调用点全部改写。
+         */
+        public float textYOffset(ArrayList<TextLayoutBlock> blocks, ChatMessageCell.TransitionParams tp) {
+            return textYOffset(blocks);
         }
 
         // compact mode: a rounded card as rich messages' preformatted blocks, the language and a copy button in its header
