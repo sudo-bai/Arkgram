@@ -2951,7 +2951,7 @@ public class ChatActivity extends BaseFragment implements
             recommendedAdditionalSizeY = Math.max(0, dp(48) - Math.min(AndroidUtilities.navigationBarHeight, AndroidUtilities.statusBarHeight));
 
             glassBackgroundSourceFrostedRenderNode = new GlassSourceRenderNode(navbarContentSourceWallpaper);
-            glassBackgroundSourceFrostedRenderNode.setOnDrawablesRelativePositionChangeListener(this::invalidateMergedVisibleBlurredPositionsAndSourcesPositions);
+            // 13.4.x 的 GlassSourceRenderNode 去掉了 setOnDrawablesRelativePositionChangeListener；位置失效改由工厂统一处理
             glassBackgroundSourceFrostedRenderNode.setScrollableNoiseSuppressor(scrollableViewNoiseSuppressor, DownscaleScrollableNoiseSuppressor.DRAW_FROSTED_GLASS);
             glassBackgroundSourceFrostedRenderNode.setUnderSource(navbarContentSourceWallpaper);
 
@@ -2960,7 +2960,7 @@ public class ChatActivity extends BaseFragment implements
 
             if (LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS)) {
                 glassBackgroundSourceRenderNode = new GlassSourceRenderNode(navbarContentSourceWallpaper);
-                glassBackgroundSourceRenderNode.setOnDrawablesRelativePositionChangeListener(this::invalidateMergedVisibleBlurredPositionsAndSourcesPositions);
+                // 同上：新类不再暴露该监听
                 glassBackgroundSourceRenderNode.setScrollableNoiseSuppressor(scrollableViewNoiseSuppressor, DownscaleScrollableNoiseSuppressor.DRAW_GLASS);
                 glassBackgroundSourceRenderNode.setUnderSource(navbarContentSourceWallpaper);
                 glassBackgroundDrawableFactory = new BlurredBackgroundDrawableViewFactory(glassBackgroundSourceRenderNode);
@@ -3688,6 +3688,11 @@ public class ChatActivity extends BaseFragment implements
         if (selectionReactionsOverlay != null && selectionReactionsOverlay.isVisible()) {
             selectionReactionsOverlay.setHiddenByScroll(true);
         }
+    }
+
+    /** 13.4.x：FragmentContextView 通过它拿提示条的玻璃工厂。 */
+    public BlurredBackgroundDrawableViewFactory getGlassHintFactory() {
+        return glassBackgroundDrawableFactory;
     }
 
     @Override
@@ -15610,7 +15615,7 @@ public class ChatActivity extends BaseFragment implements
             if (messageObject == null || messageObject.messageOwner == null || messageObject.messageOwner.message == null && !isRichMessage(messageObject)) {
                 return null;
             }
-            return from(messageObject, 0, Math.min(MessagesController.getInstance(messageObject.currentAccount).quoteLengthMax, getFullLength(messageObject)));
+            return from(messageObject, 0, Math.min(MessagesController.getInstance(messageObject.currentAccount).config.quoteLengthMax.get(), getFullLength(messageObject)));
         }
 
         public static ReplyQuote from(MessageObject messageObject, int start, int end) {
@@ -15754,7 +15759,7 @@ public class ChatActivity extends BaseFragment implements
                 }
                 // the quoted part has changed, let the user choose again
                 start = 0;
-                end = Math.min(MessagesController.getInstance(message.currentAccount).quoteLengthMax, getFullLength(message));
+                end = Math.min(MessagesController.getInstance(message.currentAccount).config.quoteLengthMax.get(), getFullLength(message));
                 return outdated = true;
             }
             if (message == null || message.messageOwner == null || message.messageOwner.message == null) {
@@ -15805,7 +15810,7 @@ public class ChatActivity extends BaseFragment implements
         }
 
         public boolean limited() {
-            return text != null && message != null && text.length() > MessagesController.getInstance(message.currentAccount).quoteLengthMax;
+            return text != null && message != null && text.length() > MessagesController.getInstance(message.currentAccount).config.quoteLengthMax.get();
         }
     }
 
@@ -51055,3 +51060,4 @@ public class ChatActivity extends BaseFragment implements
         abstract void drawChatForegroundElements(Canvas canvas, @Nullable RectF position);
     }
 }
+

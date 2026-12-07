@@ -9591,6 +9591,11 @@ public class MessageObject {
         return h;
     }
 
+    /** 旧 TransitionParams 兼容重载。 */
+    public int textHeight(ChatMessageCell.TransitionParams tp) {
+        return textHeight();
+    }
+
     public static class TextLayoutBlocks {
 
         public final CharSequence text;
@@ -9616,6 +9621,11 @@ public class MessageObject {
                 h += textLayoutBlocks.get(i).padTop + textLayoutBlocks.get(i).height(tp) + textLayoutBlocks.get(i).padBottom;
             }
             return h;
+        }
+
+        /** 旧 TransitionParams 兼容重载。 */
+        public int textHeight(ChatMessageCell.TransitionParams tp) {
+            return textHeight();
         }
 
         public void bounceFrom(TextLayoutBlocks from) {

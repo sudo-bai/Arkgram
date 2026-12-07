@@ -972,7 +972,10 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 .setAnchorGap(-dp(6));
             hint.setPadding(dp(8), 0, dp(8), 0);
             if (fragment instanceof ChatActivity) {
-                hint.setGlass(((ChatActivity) fragment).getGlassHintFactory());
+                final org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory hintFactory = ((ChatActivity) fragment).getGlassHintFactory();
+                if (hintFactory != null) {
+                    hint.setGlass(hintFactory);
+                }
             }
             hint.setText(getString(R.string.SpeedHint));
             hint.setOnHiddenListener(() -> AndroidUtilities.removeFromParent(hint));

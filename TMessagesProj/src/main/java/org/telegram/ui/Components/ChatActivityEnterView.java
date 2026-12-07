@@ -3872,8 +3872,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                 edit.putBoolean("show_gift_for_" + parentFragment.getDialogId(), false);
             }
             if (
-                MessagesController.getInstance(currentAccount).giftAttachMenuIcon &&
-                MessagesController.getInstance(currentAccount).giftTextFieldIcon
+                MessagesController.getInstance(currentAccount).config.giftAttachMenuIcon.get() &&
+                MessagesController.getInstance(currentAccount).config.giftTextFieldIcon.get()
             ) {
                 edit.putBoolean("show_gift_for_" + parentFragment.getDialogId(), false);
             }
@@ -12059,8 +12059,8 @@ public class ChatActivityEnterView extends FrameLayout implements
             (
                 (
                     !user.premium &&
-                    MessagesController.getInstance(currentAccount).giftAttachMenuIcon &&
-                    MessagesController.getInstance(currentAccount).giftTextFieldIcon &&
+                    MessagesController.getInstance(currentAccount).config.giftAttachMenuIcon.get() &&
+                    MessagesController.getInstance(currentAccount).config.giftTextFieldIcon.get() &&
                     MessagesController.getInstance(currentAccount).getMainSettings().getBoolean("show_gift_for_" + parentFragment.getDialogId(), true)
                 ) || (
                     BirthdayController.isToday(userInfo.birthday) &&
@@ -17023,3 +17023,4 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (!NekoConfig.disableVibration.Bool()) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
     }
 }
+
