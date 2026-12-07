@@ -491,10 +491,6 @@ public class OSMDroidMapsProvider implements IMapsProvider {
     }
 
     public final static class OSMDroidMarker implements IMarker {
-        @Override
-        public void setRotation(float rotation) {
-            marker.setRotation(rotation);
-        }
         private final Marker marker;
         private final MapView mapView;
         private Object tag;
@@ -526,8 +522,8 @@ public class OSMDroidMapsProvider implements IMapsProvider {
         }
 
         @Override
-        public void setRotation(int rotation) {
-            this.marker.setRotation(rotation);
+        public void setRotation(float rotation) {
+            this.marker.setRotation((int) rotation);
         }
 
         @Override

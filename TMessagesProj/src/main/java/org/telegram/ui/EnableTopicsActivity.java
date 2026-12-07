@@ -56,6 +56,10 @@ public class EnableTopicsActivity extends BaseFragment {
     }
 
     private Utilities.Callback3<Boolean, Boolean, Boolean> onForumChanged;
+    public void setOnForumChanged(boolean forum, boolean tabs, Utilities.Callback3<Boolean, Boolean, Boolean> listener) {
+        setOnForumChanged(forum, tabs, false, listener);
+    }
+
     public void setOnForumChanged(boolean forum, boolean tabs, boolean sidebar, Utilities.Callback3<Boolean, Boolean, Boolean> listener) {
         this.forum = forum;
         this.isTabs = tabs;

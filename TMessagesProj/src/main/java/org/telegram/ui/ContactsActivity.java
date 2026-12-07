@@ -1423,7 +1423,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         return getBaseSimpleGlass().getGlassSource();
     }
 
-    @Override
     public GlassSourceRenderNode getFrostedGlassSource() {
         return getBaseSimpleGlass().getFrostedGlassSource();
     }

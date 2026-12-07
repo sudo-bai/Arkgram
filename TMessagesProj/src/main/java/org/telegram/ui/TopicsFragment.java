@@ -4251,7 +4251,6 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
         return iBlur3SourceGlass;
     }
 
-    @Override
     public GlassSourceRenderNode getFrostedGlassSource() {
         return iBlur3SourceGlassFrosted;
     }

@@ -13767,6 +13767,10 @@ public class MessagesController extends BaseController implements NotificationCe
         getNotificationCenter().postNotificationName(NotificationCenter.updateAllMessages, -chatId);
     }
 
+    public void toggleChannelForum(long chatId, boolean enabled, boolean tabsEnabled) {
+        toggleChannelForum(chatId, enabled, tabsEnabled, false);
+    }
+
     public void toggleChannelForum(long chatId, boolean enabled, boolean tabsEnabled, boolean sidebarEnabled) {
         TLRPC.TL_channels_toggleForum req = new TLRPC.TL_channels_toggleForum();
         req.channel = getInputChannel(chatId);

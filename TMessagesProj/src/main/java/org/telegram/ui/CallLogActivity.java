@@ -1912,7 +1912,6 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 		return getBaseSimpleGlass().getGlassSource();
 	}
 
-	@Override
 	public GlassSourceRenderNode getFrostedGlassSource() {
 		return getBaseSimpleGlass().getFrostedGlassSource();
 	}

@@ -1134,6 +1134,10 @@ public class UserSelectorBottomSheet extends BottomSheetWithRecyclerListView imp
     }
 
     /** 13.4: opens the birthday picker for the current account. */
+    public static UserSelectorBottomSheet open() {
+        return open(org.telegram.messenger.UserConfig.selectedAccount, null);
+    }
+
     public static UserSelectorBottomSheet open(int currentAccount, BirthdayController.BirthdayState state) {
         Context context = LaunchActivity.instance;
         if (context == null) {

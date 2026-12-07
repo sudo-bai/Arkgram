@@ -871,7 +871,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         return getBaseSimpleGlass().getGlassSource();
     }
 
-    @Override public GlassSourceRenderNode getFrostedGlassSource() {
+ public GlassSourceRenderNode getFrostedGlassSource() {
         return getBaseSimpleGlass().getFrostedGlassSource();
     }
 
