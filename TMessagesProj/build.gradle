@@ -87,6 +87,13 @@ if (nativeTarget == 'SKIP') {
     }
 }
 
+// 诊断期：让 javac 一次报全量错误，避免 100 条截断导致反复往返
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += [
+'-Xmaxerrs', '3000'
+]
+}
+
 android {
     defaultConfig.applicationId = APP_PACKAGE
 
