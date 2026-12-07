@@ -1,7 +1,6 @@
 package org.telegram.ui.Components;
 
 import org.telegram.messenger.MediaController;
-import org.telegram.messenger.UserConfig;
 
 /**
  * Compatibility shim for the 13.1.x {@code PipRoundVideoView} singleton.
@@ -19,15 +18,15 @@ public final class PipRoundVideoView {
 
     /** @return non-null while the round-video picture-in-picture window is on screen. */
     public static PipRoundVideoView getInstance() {
-        return MediaController.getInstance(UserConfig.selectedAccount).isPiPShown() ? INSTANCE : null;
+        return MediaController.getInstance().isPiPShown() ? INSTANCE : null;
     }
 
     /** Shows or temporarily hides the round-video window. */
     public void showTemporary(boolean show) {
-        MediaController.getInstance(UserConfig.selectedAccount).setRoundPipHidden(!show);
+        MediaController.getInstance().setRoundPipHidden(!show);
     }
 
     public void close() {
-        MediaController.getInstance(UserConfig.selectedAccount).setRoundPipHidden(true);
+        MediaController.getInstance().setRoundPipHidden(true);
     }
 }
