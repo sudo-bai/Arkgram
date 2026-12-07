@@ -1,0 +1,65 @@
+name: Compile check
+
+# 临时工作流：只跑 Kotlin/Java 编译，不碰 NDK、不打 APK、不推送。
+# 用途是在 13.4.3 合并期间快速暴露编译错误（完整 assembleStaging 冷缓存要 80 分钟）。
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - sync/13.4.3-wip
+    paths-ignore:
+      - '**.md'
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    name: Kotlin + Java
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          submodules: recursive
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Set up Android SDK Tools
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "build-tools;36.0.0 ndk;27.2.12479018 platforms;android-37.0"
+      - name: Configure Android SDK Path
+        run: |
+          echo "sdk.dir=${ANDROID_HOME}" >> local.properties
+      - name: Restore signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > TMessagesProj/release.keystore
+            chmod 600 TMessagesProj/release.keystore
+          fi
+      - name: Modify Gradle JVM Args
+        run: |
+          sed -i '/^org\.gradle\.jvmargs=/d' gradle.properties
+          echo "org.gradle.jvmargs=-Xmx6G -XX:MaxMetaspaceSize=2G -XX:+UseParallelGC -Dfile.encoding=UTF-8" >> gradle.properties
+      - name: Compile Kotlin
+        env:
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+        run: |
+          export LOCAL_PROPERTIES
+          ./gradlew :TMessagesProj:compileStagingKotlin --stacktrace --no-daemon
+      - name: Compile Java
+        if: always()
+        env:
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+        run: |
+          export LOCAL_PROPERTIES
+          ./gradlew :TMessagesProj:compileStagingJavaWithJavac --stacktrace --no-daemon
