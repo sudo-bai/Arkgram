@@ -17023,8 +17023,6 @@ public class ChatActivityEnterView extends FrameLayout implements
         cameraSelectionPopup.dimBehind();
         if (!NekoConfig.disableVibration.Bool()) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
     }
-}
-
 
     public boolean isAiSendRecent() {
         return false;
@@ -17036,4 +17034,6 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     public void onRichEditorSent(boolean edited, int start, int end) {
     }
+}
+
 
