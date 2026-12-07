@@ -9853,6 +9853,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void pinDialog(long selectedDialog, boolean pin, MessagesController.DialogFilter filter, int minPinnedNum, boolean animated) {
+        if (!pin && NekoConfig.confirmUnpin.Bool() && getParentActivity() != null) {
+            showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                    .setTitle(getString(R.string.AreYouSure))
+                    .setPositiveButton(getString(R.string.OK), (dialog, which) -> doPinDialog(selectedDialog, false, filter, minPinnedNum, animated))
+                    .setNegativeButton(getString(R.string.Cancel), null)
+                    .create());
+            return;
+        }
+        doPinDialog(selectedDialog, pin, filter, minPinnedNum, animated);
+    }
+
+    private void doPinDialog(long selectedDialog, boolean pin, MessagesController.DialogFilter filter, int minPinnedNum, boolean animated) {
 
         int selectedDialogIndex = -1;
         int currentDialogIndex = -1;

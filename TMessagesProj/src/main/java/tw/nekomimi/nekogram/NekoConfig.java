@@ -122,6 +122,9 @@ public class NekoConfig {
     public static ConfigItem disableSystemAccount = addConfig("DisableSystemAccount", configTypeBool, false);
     public static ConfigItem skipOpenLinkConfirm = addConfig("SkipOpenLinkConfirm", configTypeBool, false);
 
+    // 抄自 Nagram-iOS：取消置顶前二次确认
+    public static ConfigItem confirmUnpin = addConfig("ConfirmUnpin", configTypeBool, false);
+
     public static ConfigItem showIdAndDc = addConfig("ShowIdAndDc", configTypeBool, true);
 
     public static ConfigItem cachePath = addConfig("cache_path", configTypeString, "");
