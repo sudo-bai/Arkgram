@@ -638,6 +638,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         default void didPressUrl(ChatMessageCell cell, CharacterStyle url, boolean longPress) {
         }
 
+        default void didPressRichCodeCopy(ChatMessageCell cell, String code, String language) {
+        }
+
         default void didPressCodeCopy(ChatMessageCell cell, MessageObject.TextLayoutBlock block) {
 
         }
@@ -30153,6 +30156,68 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         translationLoadingDrawable.setAlpha((int) (0xFF * alpha * translationLoading));
         translationLoadingDrawable.draw(canvas);
         invalidate();
+    }
+    // ==================== 13.4 compatibility surface ====================
+    // The 13.4 release split the former monolith into ChatMessageAudio / ChatMessageContact /
+    // ChatMessageFactCheck / ChatMessagePoll helpers that expect these members on the cell.
+
+    private ChatMessageAudio audio;
+    public ChatMessageContact contact;
+    public ChatMessageFactCheck factCheck;
+
+    public ChatMessageAudio ensureAudio() {
+        if (audio == null) {
+            audio = new ChatMessageAudio(this);
+        }
+        return audio;
+    }
+
+    public boolean isCompactLayout() {
+        return false;
+    }
+
+    public float getCompactLeft() {
+        return 0f;
+    }
+
+    public float getCompactRight() {
+        return getMeasuredWidth();
+    }
+
+    public int getCompactContentWidth() {
+        return 0;
+    }
+
+    public boolean isCompactTimeInName() {
+        return false;
+    }
+
+    public boolean isTranscriptionAnimating() {
+        return false;
+    }
+
+    public boolean hasFactCheck() {
+        return factCheck != null;
+    }
+
+    public void onWidgetHold() {
+    }
+
+    public static String timeString(MessageObject current, MessageObject message, boolean edited, int editDate) {
+        if (current == null) {
+            return "";
+        }
+        if (current.notime || current.isSponsored() || current.isQuickReply()) {
+            return "";
+        }
+        if (edited) {
+            return LocaleController.getString(R.string.EditedMessage);
+        }
+        final int date = message != null && message.messageOwner != null ? message.messageOwner.date : (current.messageOwner != null ? current.messageOwner.date : 0);
+        if (date == 0) {
+            return "";
+        }
+        return LocaleController.getInstance().getFormatterDay().format((long) date * 1000);
     }
 }
 
