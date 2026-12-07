@@ -104,6 +104,12 @@ android {
         ]
     }
 
+    buildFeatures {
+        // 13.4.x 的 twidget 走 AIDL（IWidgetEngine / IWidgetEngineCallback）；AGP 默认关闭 aidl，必须显式打开
+        aidl true
+        buildConfig true
+    }
+
     packaging {
         jniLibs {
             useLegacyPackaging = true
@@ -282,6 +288,7 @@ configurations.configureEach {
 dependencies {
     // official
     implementation 'androidx.core:core-ktx:1.19.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'androidx.palette:palette-ktx:1.0.0'
     implementation 'androidx.exifinterface:exifinterface:1.4.2'
     implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
@@ -300,6 +307,10 @@ dependencies {
     implementation 'com.google.firebase:firebase-crashlytics:20.1.0'
     implementation 'com.google.firebase:firebase-datatransport:18.1.0'
     implementation 'com.google.firebase:firebase-appindexing:20.0.0'
+    // 13.4.x：手机号校验走 firebase-pnv（VerificationSupportResult / FirebasePhoneNumberVerification）
+    api platform('com.google.firebase:firebase-bom:34.19.0')
+    implementation 'com.google.firebase:firebase-messaging'
+    implementation "com.google.firebase:firebase-pnv"
     implementation 'com.google.android.gms:play-services-cast-framework:22.3.1'
     implementation 'com.google.android.gms:play-services-maps:20.0.0'
     implementation 'com.google.android.gms:play-services-auth:21.6.0'

@@ -183,7 +183,7 @@ import org.telegram.ui.Components.LinkSpanDrawable;
 import org.telegram.ui.Components.LoadingDrawable;
 import org.telegram.ui.Components.MediaActionDrawable;
 import org.telegram.ui.Components.MessageBackgroundDrawable;
-import org.telegram.ui.Components.MotionBackgroundDrawable;
+import org.telegram.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import org.telegram.ui.Components.MsgClockDrawable;
 import org.telegram.ui.Components.PostRunnableHolder;
 import org.telegram.ui.Components.Premium.boosts.BoostCounterSpan;
@@ -1027,7 +1027,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     public static final int INSTANT_BUTTON_TYPE_ADD_OPTION = 84;
     public static final int INSTANT_BUTTON_TYPE_AI_STYLE = 85;
 
-    private static class InstantViewButton {
+    static class InstantViewButton {
         private int type;
         private float buttonWidth;
         private float textX;
@@ -28525,7 +28525,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return AndroidUtilities.displaySize.x;
     }
 
-    public class TransitionParams {
+    // 13.4.x 把 TransitionParams 抽成了独立的 ChatMessageTransitionParams；本类保留原实现但继承新类型，
+    // 以兼容上游调用点（字段同名，暂按字段隐藏处理）。
+    public class TransitionParams extends ChatMessageTransitionParams {
+        public TransitionParams() {
+            super(ChatMessageCell.this);
+        }
 
         public float lastDrawingImageX, lastDrawingImageY, lastDrawingImageW, lastDrawingImageH;
         public float lastDrawingCaptionX, lastDrawingCaptionY;
