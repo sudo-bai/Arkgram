@@ -1,8 +1,8 @@
-import groovy.xml.XmlSlurper
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id 'com.android.application' apply false
+    id 'com.android.library' apply false
     id 'com.google.gms.google-services' version '4.5.0' apply false
     id 'com.google.firebase.crashlytics' version '3.0.8' apply false
 }
@@ -24,26 +24,6 @@ subprojects {
         }
     }
 
-    // The bundled media3 sources predate the mandatory namespace property.
-    if (project.projectDir.absolutePath.contains('/TMessagesProj_Modules/media/')) {
-        project.plugins.withId('com.android.library') {
-            project.android {
-                if (namespace == null) {
-                    def manifestFile = file("${project.projectDir}/src/main/AndroidManifest.xml")
-
-                    if (manifestFile.exists()) {
-                        def manifest = new XmlSlurper().parse(manifestFile)
-                        def manifestPackage = manifest.@package.text()
-
-                        if (manifestPackage) {
-                            namespace manifestPackage
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     afterEvaluate {
         if (plugins.hasPlugin("com.android.library") || plugins.hasPlugin("com.android.application")) {
             android {
@@ -60,9 +40,6 @@ subprojects {
                     sourceCompatibility = JavaVersion.VERSION_21
                     targetCompatibility = JavaVersion.VERSION_21
 
-                    // Only the app module declares a coreLibraryDesugaring
-                    // dependency. Bundled media3 sources and the jlatexmath
-                    // subproject don't; enabling it there fails task creation.
                     coreLibraryDesugaringEnabled = project.name == 'TMessagesProj'
                 }
 

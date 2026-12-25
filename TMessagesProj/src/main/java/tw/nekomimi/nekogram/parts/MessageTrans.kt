@@ -770,7 +770,7 @@ private fun buildLlmContext(chatActivity: ChatActivity, message: MessageObject):
     val contextTexts = ArrayList<String>()
     val currentChat = chatActivity.currentChat
     if (currentChat == null || !ChatObject.isChannelAndNotMegaGroup(currentChat)) {
-        val messages = chatActivity.chatAdapter?.messages
+        val messages = chatActivity.translationContextMessages
         if (messages != null) {
             val index = messages.indexOf(message).takeIf { it >= 0 }
                 ?: messages.indexOfFirst { it.dialogId == message.dialogId && it.id == message.id }
