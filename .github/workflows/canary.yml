@@ -8,11 +8,12 @@ on:
       - '**.md'
       - '.github/**'
       - '!.github/actions/android-cache/**'
+      - '!.github/workflows/android-build.yml'
       - '!.github/workflows/canary.yml'
   workflow_dispatch:
     inputs:
-      arm64_only:
-        description: 'Build only arm64-v8a for testing and skip Telegram upload'
+      universal:
+        description: 'Build all ABIs (ARM64-only manual runs skip Telegram)'
         type: boolean
         default: false
       upload:
@@ -24,87 +25,23 @@ permissions:
 
 jobs:
   build:
-    name: Gradle Build
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'push' && 'push' || github.run_id }}
       cancel-in-progress: true
-    runs-on: ubuntu-latest
-    outputs:
-      build_timestamp: ${{ steps.staging_build_step.outputs.build_timestamp }}
-    env:
-      NATIVE_TARGET: ${{ inputs.arm64_only && 'arm64-v8a' || 'universal' }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 1
-          submodules: recursive
-      - name: Set up JDK
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-      - name: Set up build caches
-        uses: ./.github/actions/android-cache
-      - name: Set up Android SDK Tools
-        uses: android-actions/setup-android@v4
-        with:
-          packages: "build-tools;36.0.0 ndk;27.2.12479018 ndk;28.2.13676358 platforms;android-36 platforms;android-37.0"
-      - name: Configure Android SDK Path
-        run: |
-          echo "sdk.dir=${ANDROID_HOME}" >> local.properties
-      - name: Restore signing keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "KEYSTORE_BASE64 secret is required"
-            exit 1
-          fi
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > TMessagesProj/release.keystore
-          chmod 600 TMessagesProj/release.keystore
-          test -s TMessagesProj/release.keystore
-      - name: Modify Gradle JVM Args
-        run: |
-          MEMORY_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
-          MEMORY_GB=$((MEMORY_KB / 1024 / 1024))
-          echo "Detected memory size: ${MEMORY_GB}GB"
-          if [ $MEMORY_GB -ge 12 ]; then
-            sed -i '/^org\.gradle\.jvmargs=/d' gradle.properties
-            echo "org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=2G -XX:+UseParallelGC -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" >> gradle.properties
-          fi
-      - name: Staging Build
-        id: staging_build_step
-        env:
-          COMMIT_ID: ${{ github.event.head_commit.id || github.sha }}
-        run: |
-          export LOCAL_PROPERTIES="${{ secrets.LOCAL_PROPERTIES }}"
-          export BUILD_TIMESTAMP=$(date +%s)
-          echo "build_timestamp=$BUILD_TIMESTAMP" >> "$GITHUB_OUTPUT"
-          ./gradlew --build-cache TMessagesProj:assembleStaging
-      - name: Report compiler cache hits
-        if: always() && env.CCACHE_DIR != ''
-        run: ccache --show-stats | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Upload arm64-v8a Artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: Staging-arm64-v8a
-          if-no-files-found: error
-          compression-level: 0
-          path: TMessagesProj/build/outputs/apk/staging/*-arm64-v8a.apk
-      - name: Upload universal Artifact
-        if: env.NATIVE_TARGET == 'universal'
-        uses: actions/upload-artifact@v7
-        with:
-          name: Staging-universal
-          if-no-files-found: error
-          compression-level: 0
-          path: TMessagesProj/build/outputs/apk/staging/*-universal.apk
+    uses: ./.github/workflows/android-build.yml
+    with:
+      variant: Staging
+      universal: ${{ github.event_name == 'push' || inputs.universal }}
+    secrets:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+
   upload:
     name: Upload canary
     if: >-
-      github.event.inputs.upload != 'y' &&
-      !inputs.arm64_only &&
+      needs.build.outputs.build_timestamp != '' &&
+      inputs.upload != 'y' &&
+      (github.event_name == 'push' || inputs.universal) &&
       !contains(github.event.head_commit.message, '[skip upload]')
     runs-on: ubuntu-latest
     needs:
@@ -125,6 +62,7 @@ jobs:
       - name: Download Artifacts
         uses: actions/download-artifact@v8
         with:
+          pattern: Staging-*
           path: artifacts
       - name: Set up Python
         uses: actions/setup-python@v7

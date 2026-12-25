@@ -69,6 +69,8 @@ alias = alias ?: System.getenv('ALIAS_NAME')
 pwd = pwd ?: System.getenv('ALIAS_PASS')
 
 def nativeTarget = System.getenv('NATIVE_TARGET') ?: ''
+def ciJniLibs = providers.gradleProperty('ciJniLibs').orNull
+def universalAbis = ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64']
 
 if (nativeTarget == 'SKIP') {
     // Disable the heavy native + JVM test tasks. Match precisely: a naive
@@ -117,7 +119,7 @@ android {
             universalApk = false
             if (nativeTarget == 'universal') {
                 universalApk = true
-                include 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+                include(*universalAbis)
             } else if (!nativeTarget.isBlank()) {
                 include nativeTarget
             } else {
@@ -179,9 +181,26 @@ android {
         }
     }
 
-    externalNativeBuild {
-        cmake {
-            path = 'jni/CMakeLists.txt'
+    // The universal CI job gets the two CMake targets from each ABI worker.
+    // Keep dependency libraries, APK splits, alignment and signing with AGP.
+    if (ciJniLibs != null) {
+        if (nativeTarget != 'universal') {
+            throw new GradleException('ciJniLibs requires NATIVE_TARGET=universal')
+        }
+        universalAbis.each { abi ->
+            ['libtmessages.49.so', 'libtwidget.so'].each { lib ->
+                def input = file("${ciJniLibs}/${abi}/${lib}")
+                if (!input.isFile() || input.length() == 0) {
+                    throw new GradleException("Missing native library: ${input}")
+                }
+            }
+        }
+        sourceSets.main.jniLibs.srcDir(ciJniLibs)
+    } else {
+        externalNativeBuild {
+            cmake {
+                path = 'jni/CMakeLists.txt'
+            }
         }
     }
 

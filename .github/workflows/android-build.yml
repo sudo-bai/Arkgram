@@ -1,0 +1,127 @@
+name: Build signed Android APKs
+
+on:
+  workflow_call:
+    inputs:
+      variant:
+        required: true
+        type: string
+      universal:
+        required: true
+        type: boolean
+    secrets:
+      KEYSTORE_BASE64:
+        required: true
+      LOCAL_PROPERTIES:
+        required: true
+    outputs:
+      build_timestamp:
+        value: ${{ jobs.apk.outputs.build_timestamp }}
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    if: inputs.universal
+    name: Native (${{ matrix.abi }})
+    runs-on: ${{ vars.ARKGRAM_RUNNER_LABEL || 'ubuntu-latest' }}
+    strategy:
+      matrix:
+        abi: [armeabi-v7a, arm64-v8a, x86, x86_64]
+    env:
+      NATIVE_TARGET: ${{ matrix.abi }}
+      VARIANT: ${{ inputs.variant }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/android-cache
+      - name: Compile native libraries only
+        run: |
+          ./gradlew --build-cache ":TMessagesProj:strip${VARIANT}DebugSymbols"
+          libs="TMessagesProj/build/intermediates/stripped_native_libs/${VARIANT,,}/strip${VARIANT}DebugSymbols/out/lib/$NATIVE_TARGET"
+          # AGP supplies the other libraries from AAR dependencies during packaging.
+          mkdir -p "native/$NATIVE_TARGET"
+          cp "$libs"/{libtmessages.49,libtwidget}.so "native/$NATIVE_TARGET/"
+      - name: Report compiler cache hits
+        if: always() && env.CCACHE_DIR != ''
+        run: ccache --show-stats | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: native-${{ matrix.abi }}
+          path: native/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  apk:
+    needs: native
+    # ARM64 builds compile directly in this job. Universal builds require all four workers.
+    if: >-
+      !cancelled() &&
+      ((inputs.universal && needs.native.result == 'success') ||
+       (!inputs.universal && needs.native.result == 'skipped'))
+    runs-on: ${{ vars.ARKGRAM_RUNNER_LABEL || 'ubuntu-latest' }}
+    outputs:
+      build_timestamp: ${{ steps.assemble.outputs.build_timestamp }}
+    env:
+      NATIVE_TARGET: ${{ inputs.universal && 'universal' || 'arm64-v8a' }}
+      VARIANT: ${{ inputs.variant }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: ${{ inputs.universal && 'false' || 'recursive' }}
+      - name: Check out application modules without the native source dependencies
+        if: inputs.universal
+        run: git submodule update --init --recursive --depth 1 -- TMessagesProj_Modules
+      - uses: ./.github/actions/android-cache
+      - name: Download native libraries
+        if: inputs.universal
+        uses: actions/download-artifact@v8
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: native
+      - name: Assemble and sign APKs
+        id: assemble
+        env:
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          COMMIT_ID: ${{ github.sha }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          trap 'rm -f TMessagesProj/release.keystore' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > TMessagesProj/release.keystore
+          chmod 600 TMessagesProj/release.keystore
+          test -s TMessagesProj/release.keystore
+          unset KEYSTORE_BASE64
+          args=()
+          if [[ "$NATIVE_TARGET" == universal ]]; then
+            args+=("-PciJniLibs=$GITHUB_WORKSPACE/native")
+          fi
+          BUILD_TIMESTAMP=$(date +%s)
+          export BUILD_TIMESTAMP
+          echo "build_timestamp=$BUILD_TIMESTAMP" >> "$GITHUB_OUTPUT"
+          ./gradlew --build-cache "${args[@]}" ":TMessagesProj:assemble$VARIANT"
+          echo "apk_dir=TMessagesProj/build/outputs/apk/${VARIANT,,}" >> "$GITHUB_OUTPUT"
+      - name: Report compiler cache hits
+        if: always() && env.CCACHE_DIR != ''
+        run: ccache --show-stats | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload arm64-v8a APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.variant }}-arm64-v8a
+          path: ${{ steps.assemble.outputs.apk_dir }}/*-arm64-v8a.apk
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+      - name: Upload universal APK
+        if: inputs.universal
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.variant }}-universal
+          path: ${{ steps.assemble.outputs.apk_dir }}/*-universal.apk
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
