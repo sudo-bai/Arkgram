@@ -7,6 +7,7 @@ on:
     paths-ignore:
       - '**.md'
       - '.github/**'
+      - '!.github/actions/android-cache/**'
       - '!.github/workflows/release.yml'
   workflow_dispatch:
     inputs:
@@ -17,6 +18,9 @@ on:
 jobs:
   build:
     name: Gradle Build
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'push' && 'push' || github.run_id }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     outputs:
       build_timestamp: ${{ steps.release_build_step.outputs.build_timestamp }}
@@ -33,16 +37,12 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - name: Set up build caches
+        uses: ./.github/actions/android-cache
       - name: Set up Android SDK Tools
         uses: android-actions/setup-android@v4
         with:
           packages: "build-tools;36.0.0 ndk;27.2.12479018 ndk;28.2.13676358 platforms;android-36 platforms;android-37.0"
-      - name: Install Native Build Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends --yes nasm
       - name: Configure Android SDK Path
         run: |
           echo "sdk.dir=${ANDROID_HOME}" >> local.properties
@@ -66,7 +66,6 @@ jobs:
             sed -i '/^org\.gradle\.jvmargs=/d' gradle.properties
             echo "org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=2G -XX:+UseParallelGC -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" >> gradle.properties
           fi
-          cat gradle.properties
       - name: Release Build
         id: release_build_step
         env:
@@ -75,16 +74,23 @@ jobs:
           export LOCAL_PROPERTIES="${{ secrets.LOCAL_PROPERTIES }}"
           export BUILD_TIMESTAMP=$(date +%s)
           echo "build_timestamp=$BUILD_TIMESTAMP" >> "$GITHUB_OUTPUT"
-          ./gradlew TMessagesProj:assembleRelease
+          ./gradlew --build-cache TMessagesProj:assembleRelease
+      - name: Report compiler cache hits
+        if: always() && env.CCACHE_DIR != ''
+        run: ccache --show-stats | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload arm64-v8a Artifact
         uses: actions/upload-artifact@v7
         with:
           name: Release-arm64-v8a
+          if-no-files-found: error
+          compression-level: 0
           path: TMessagesProj/build/outputs/apk/release/*-arm64-v8a.apk
       - name: Upload universal Artifact
         uses: actions/upload-artifact@v7
         with:
           name: Release-universal
+          if-no-files-found: error
+          compression-level: 0
           path: TMessagesProj/build/outputs/apk/release/*-universal.apk
   upload:
     name: Upload release

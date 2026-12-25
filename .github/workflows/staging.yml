@@ -7,9 +7,14 @@ on:
     paths-ignore:
       - '**.md'
       - '.github/**'
+      - '!.github/actions/android-cache/**'
       - '!.github/workflows/staging.yml'
   workflow_dispatch:
     inputs:
+      arm64_only:
+        description: 'Build only arm64-v8a for testing and skip Telegram upload'
+        type: boolean
+        default: false
       upload:
         description: 'Skip Upload: Set to "y" to skip uploading the build.'
         required: false
@@ -20,15 +25,14 @@ permissions:
 jobs:
   build:
     name: Gradle Build
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'push' && 'push' || github.run_id }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     outputs:
       build_timestamp: ${{ steps.staging_build_step.outputs.build_timestamp }}
     env:
-      CCACHE_COMPILERCHECK: "%compiler% -dumpmachine; %compiler% -dumpversion"
-      CCACHE_HARDLINK: "true"
-      CCACHE_NOHASHDIR: "true"
-      CCACHE_MAXSIZE: "10G"
-      NATIVE_TARGET: "universal"
+      NATIVE_TARGET: ${{ inputs.arm64_only && 'arm64-v8a' || 'universal' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -40,27 +44,12 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-      - name: Set up Ccache
-        uses: hendrikmuhs/ccache-action@v1.2.23
-        with:
-          append-timestamp: false
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-disabled: true
-      - name: Set up Gradle cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.gradle
-          key: gradle-${{ hashFiles('**/*.gradle') }}
+      - name: Set up build caches
+        uses: ./.github/actions/android-cache
       - name: Set up Android SDK Tools
         uses: android-actions/setup-android@v4
         with:
           packages: "build-tools;36.0.0 ndk;27.2.12479018 ndk;28.2.13676358 platforms;android-36 platforms;android-37.0"
-      - name: Install Native Build Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends --yes nasm
       - name: Configure Android SDK Path
         run: |
           echo "sdk.dir=${ANDROID_HOME}" >> local.properties
@@ -84,7 +73,6 @@ jobs:
             sed -i '/^org\.gradle\.jvmargs=/d' gradle.properties
             echo "org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=2G -XX:+UseParallelGC -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" >> gradle.properties
           fi
-          cat gradle.properties
       - name: Staging Build
         id: staging_build_step
         env:
@@ -93,20 +81,31 @@ jobs:
           export LOCAL_PROPERTIES="${{ secrets.LOCAL_PROPERTIES }}"
           export BUILD_TIMESTAMP=$(date +%s)
           echo "build_timestamp=$BUILD_TIMESTAMP" >> "$GITHUB_OUTPUT"
-          ./gradlew TMessagesProj:assembleStaging
+          ./gradlew --build-cache TMessagesProj:assembleStaging
+      - name: Report compiler cache hits
+        if: always() && env.CCACHE_DIR != ''
+        run: ccache --show-stats | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload arm64-v8a Artifact
         uses: actions/upload-artifact@v7
         with:
           name: Staging-arm64-v8a
+          if-no-files-found: error
+          compression-level: 0
           path: TMessagesProj/build/outputs/apk/staging/*-arm64-v8a.apk
       - name: Upload universal Artifact
+        if: env.NATIVE_TARGET == 'universal'
         uses: actions/upload-artifact@v7
         with:
           name: Staging-universal
+          if-no-files-found: error
+          compression-level: 0
           path: TMessagesProj/build/outputs/apk/staging/*-universal.apk
   upload:
     name: Upload staging
-    if: github.event.inputs.upload != 'y' && !contains(github.event.head_commit.message, '[skip upload]')
+    if: >-
+      github.event.inputs.upload != 'y' &&
+      !inputs.arm64_only &&
+      !contains(github.event.head_commit.message, '[skip upload]')
     runs-on: ubuntu-latest
     needs:
       - build

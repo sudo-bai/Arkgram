@@ -1,0 +1,43 @@
+name: Android build caches
+description: Restore native compiler objects and Gradle state for Arkgram builds
+runs:
+  using: composite
+  steps:
+    - name: Install native build tools
+      shell: bash
+      run: |
+        if ! command -v ccache >/dev/null || ! command -v nasm >/dev/null; then
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes ccache nasm
+        fi
+        echo "CCACHE_DIR=$RUNNER_TEMP/arkgram-ccache" >> "$GITHUB_ENV"
+        echo "CCACHE_MAXSIZE=5G" >> "$GITHUB_ENV"
+        echo "CCACHE_COMPILERCHECK=%compiler% --version" >> "$GITHUB_ENV"
+
+    - name: Identify native inputs
+      id: native
+      shell: bash
+      run: |
+        # The JNI tree includes pinned submodule commits. Avoid scanning every
+        # checked-out file or invalidating the cache for Java-only changes.
+        fingerprint=$(git ls-tree HEAD -- TMessagesProj/jni TMessagesProj/build.gradle \
+          build.gradle buildSrc gradle gradle.properties settings.gradle | git hash-object --stdin)
+        echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+
+    - name: Cache native objects
+      uses: actions/cache@v6
+      with:
+        path: ${{ runner.temp }}/arkgram-ccache
+        key: ccache-v2-${{ github.event_name == 'pull_request' && 'debug' || 'optimized' }}-${{ runner.os }}-${{ runner.arch }}-${{ env.NATIVE_TARGET }}-${{ steps.native.outputs.fingerprint }}
+        restore-keys: |
+          ccache-v2-${{ github.event_name == 'pull_request' && 'debug' || 'optimized' }}-${{ runner.os }}-${{ runner.arch }}-${{ env.NATIVE_TARGET }}-
+
+    - name: Reset compiler statistics
+      shell: bash
+      run: ccache --zero-stats
+
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v6
+      with:
+        # dev and canary are not the repository default branch.
+        cache-read-only: ${{ github.event_name == 'pull_request' }}
