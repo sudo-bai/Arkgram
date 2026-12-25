@@ -522,13 +522,13 @@ public class OSMDroidMapsProvider implements IMapsProvider {
         }
 
         @Override
-        public void setRotation(int rotation) {
+        public void setRotation(float rotation) {
             this.marker.setRotation(rotation);
         }
 
         @Override
         public void setIcon(Bitmap bitmap) {
-
+            marker.setIcon(new BitmapDrawable(mapView.getResources(), bitmap));
         }
 
         @Override

@@ -1,7 +1,7 @@
 package org.telegram.plugin
 
 import com.android.build.api.artifact.SingleArtifact
-import com.android.build.api.variant.AndroidComponentsExtension
+import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import com.android.build.api.variant.ApplicationVariant
 import com.android.build.gradle.internal.res.LinkApplicationAndroidResourcesTask
 import org.gradle.api.Plugin
@@ -17,8 +17,8 @@ class TelegramBuildAppPlugin : Plugin<Project> {
         // plugin IS :TMessagesProj. Upstream's TelegramBuildAppPlugin assumed an umbrella
         // app module that reads :TMessagesProj sources, which would be a self-reference here.
         val androidComponents =
-            project.extensions.findByType(AndroidComponentsExtension::class.java)
-                ?: error("Apply com.android.application/library before org.telegram.build-app-plugin")
+            project.extensions.findByType(ApplicationAndroidComponentsExtension::class.java)
+                ?: error("Apply com.android.application before org.telegram.build-app-plugin")
 
         androidComponents.onVariants { variant ->
             val suffix = variant.name.replaceFirstChar { it.uppercase() }

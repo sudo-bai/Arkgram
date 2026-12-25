@@ -43,6 +43,7 @@
     <string name="ArticleTranslationProvider">文章翻譯源</string>
     <string name="EnableSeparateArticleTranslator">單獨設定文章翻譯源</string>
     <string name="DisableCrashlyticsCollection">停用 Firebase Crashlytics 崩潰報告</string>
+    <string name="ShowExperimentalSettings">在主設定中顯示實驗功能</string>
     <string name="ShowStickersRowToplevel">在主設定中顯示貼圖</string>
     <string name="HideShareButtonInChannel">隱藏右側分享按鈕</string>
     <string name="DeleteCloudBackup">清除雲資料</string>
