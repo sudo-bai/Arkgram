@@ -146,23 +146,11 @@ public class ChatsHelper extends BaseController {
                 chatActivity.performSelectBetweenMessages();
                 break;
             case LEFT_BUTTON_NOCAPTION:
-                ChatActivity.noForwardQuote = true;
-                ChatActivity.noForwardCaption = true;
-                if (chatActivity.messagePreviewParams != null) {
-                    chatActivity.messagePreviewParams.setHideForwardSendersName(true);
-                    chatActivity.messagePreviewParams.hideCaption = true;
-                }
-                chatActivity.openForward(false);
+                chatActivity.openForward(false, true, true);
                 break;
             case LEFT_BUTTON_NOQUOTE:
             default:
-                ChatActivity.noForwardQuote = true;
-                ChatActivity.noForwardCaption = false;
-                if (chatActivity.messagePreviewParams != null) {
-                    chatActivity.messagePreviewParams.setHideForwardSendersName(true);
-                    chatActivity.messagePreviewParams.hideCaption = false;
-                }
-                chatActivity.openForward(false);
+                chatActivity.openForward(false, true, false);
                 break;
         }
     }

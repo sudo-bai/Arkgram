@@ -12403,33 +12403,35 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         boolean sendWithoutSoundNax = NaConfig.INSTANCE.getSilentMessageByDefault().Bool();
         final ItemOptions options = ItemOptions.makeOptions(this, view);
-        final ActionBarMenuSubItem[] showSendersNameItem = new ActionBarMenuSubItem[1];
-        final ActionBarMenuSubItem[] hideSendersNameItem = new ActionBarMenuSubItem[1];
+        if (arguments == null || !arguments.getBoolean("forward_messages_as_copy")) {
+            final ActionBarMenuSubItem[] showSendersNameItem = new ActionBarMenuSubItem[1];
+            final ActionBarMenuSubItem[] hideSendersNameItem = new ActionBarMenuSubItem[1];
 
-        options
-            .addChecked(!ChatActivity.noForwardQuote, LocaleController.getString(R.string.ShowSendersName), () -> {
-                options.dontDismiss();
-                ChatActivity.noForwardQuote = false;
-                if (showSendersNameItem[0] != null) {
-                    showSendersNameItem[0].setChecked(true);
-                }
-                if (hideSendersNameItem[0] != null) {
-                    hideSendersNameItem[0].setChecked(false);
-                }
-            });
-        showSendersNameItem[0] = options.getLast();
-        options
-            .addChecked(ChatActivity.noForwardQuote, LocaleController.getString(R.string.HideSendersName), () -> {
-                options.dontDismiss();
-                ChatActivity.noForwardQuote = true;
-                if (showSendersNameItem[0] != null) {
-                    showSendersNameItem[0].setChecked(false);
-                }
-                if (hideSendersNameItem[0] != null) {
-                    hideSendersNameItem[0].setChecked(true);
-                }
-            });
-        hideSendersNameItem[0] = options.getLast();
+            options
+                .addChecked(!ChatActivity.noForwardQuote, LocaleController.getString(R.string.ShowSendersName), () -> {
+                    options.dontDismiss();
+                    ChatActivity.noForwardQuote = false;
+                    if (showSendersNameItem[0] != null) {
+                        showSendersNameItem[0].setChecked(true);
+                    }
+                    if (hideSendersNameItem[0] != null) {
+                        hideSendersNameItem[0].setChecked(false);
+                    }
+                });
+            showSendersNameItem[0] = options.getLast();
+            options
+                .addChecked(ChatActivity.noForwardQuote, LocaleController.getString(R.string.HideSendersName), () -> {
+                    options.dontDismiss();
+                    ChatActivity.noForwardQuote = true;
+                    if (showSendersNameItem[0] != null) {
+                        showSendersNameItem[0].setChecked(false);
+                    }
+                    if (hideSendersNameItem[0] != null) {
+                        hideSendersNameItem[0].setChecked(true);
+                    }
+                });
+            hideSendersNameItem[0] = options.getLast();
+        }
 
         options
             .addIf(canSendDocs, R.drawable.msg_sendfile, LocaleController.getString(multipleMedia ? R.string.SendAsFiles : R.string.SendAsFile), () -> {

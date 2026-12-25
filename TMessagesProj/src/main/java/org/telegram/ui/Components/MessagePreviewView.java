@@ -1022,10 +1022,13 @@ public class MessagePreviewView extends FrameLayout {
                     R.raw.name_show, messagePreviewParams.multipleUsers ? LocaleController.getString(R.string.HideSenderNames) : LocaleController.getString(R.string.HideSendersName),
                     resourcesProvider
                 );
-                menu.addView(sendersNameButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48));
+                // A copy has no forwarding header and always keeps the original caption.
+                if (!chatActivity.isForwardingAsCopy()) {
+                    menu.addView(sendersNameButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48));
+                }
 
                 final ToggleButton captionButton;
-                if (messagePreviewParams.hasCaption) {
+                if (messagePreviewParams.hasCaption && !chatActivity.isForwardingAsCopy()) {
                     captionButton = new ToggleButton(
                         context,
                         R.raw.caption_hide, LocaleController.getString(R.string.ShowCaption),
