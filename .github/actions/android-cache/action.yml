@@ -1,0 +1,67 @@
+name: Set up Android builds
+description: Configure the Android toolchain, compiler cache and Gradle for Arkgram
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: '21'
+
+    - name: Install native build tools
+      if: env.NATIVE_TARGET != 'universal'
+      shell: bash
+      run: |
+        if ! command -v ccache >/dev/null || ! command -v nasm >/dev/null; then
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes ccache nasm
+        fi
+        echo "CCACHE_DIR=$RUNNER_TEMP/arkgram-ccache" >> "$GITHUB_ENV"
+        echo "CCACHE_MAXSIZE=5G" >> "$GITHUB_ENV"
+        echo "CCACHE_COMPILERCHECK=%compiler% --version" >> "$GITHUB_ENV"
+        echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+
+    - name: Identify native inputs
+      if: env.NATIVE_TARGET != 'universal'
+      id: native
+      shell: bash
+      run: |
+        # The JNI tree includes pinned submodule commits. Avoid scanning every
+        # checked-out file or invalidating the cache for Java-only changes.
+        fingerprint=$(git ls-tree HEAD -- TMessagesProj/jni TMessagesProj/build.gradle \
+          build.gradle buildSrc gradle gradle.properties settings.gradle \
+          .github/actions/android-cache | git hash-object --stdin)
+        echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+
+    - name: Cache native objects
+      if: env.NATIVE_TARGET != 'universal'
+      uses: actions/cache@v6
+      with:
+        path: ${{ runner.temp }}/arkgram-ccache
+        key: ccache-v2-${{ github.event_name == 'pull_request' && 'debug' || 'optimized' }}-${{ runner.os }}-${{ runner.arch }}-${{ env.NATIVE_TARGET }}-${{ steps.native.outputs.fingerprint }}
+        restore-keys: |
+          ccache-v2-${{ github.event_name == 'pull_request' && 'debug' || 'optimized' }}-${{ runner.os }}-${{ runner.arch }}-${{ env.NATIVE_TARGET }}-
+
+    - name: Reset compiler statistics
+      if: env.NATIVE_TARGET != 'universal'
+      shell: bash
+      run: ccache --zero-stats
+
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v6
+      with:
+        # dev and canary are not the repository default branch.
+        cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+    - uses: android-actions/setup-android@v4
+      with:
+        packages: "build-tools;36.0.0 ndk;27.2.12479018 ndk;28.2.13676358 platforms;android-36 platforms;android-37.0"
+
+    - name: Configure SDK and Gradle memory
+      shell: bash
+      run: |
+        echo "sdk.dir=$ANDROID_HOME" >> local.properties
+        if (( $(awk '/MemTotal/ {print $2}' /proc/meminfo) >= 12 * 1024 * 1024 )); then
+          sed -i '/^org[.]gradle[.]jvmargs=/d' gradle.properties
+          echo 'org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=2G -XX:+UseParallelGC -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8' >> gradle.properties
+        fi

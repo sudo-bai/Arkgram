@@ -115,6 +115,9 @@ async def send_cover(client: "Client", cid: str, cover: Path):
 async def send_apks(client: "Client", cid: str, documents: list):
     with contextlib.suppress(ValueError):
         cid = int(cid)
+    if len(documents) == 1:
+        await client.send_document(chat_id=cid, document=documents[0].media)
+        return
     await client.send_media_group(
         cid,
         media = documents,

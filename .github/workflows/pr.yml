@@ -10,7 +10,10 @@ on:
 jobs:
   build:
     name: Gradle Build
-    runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ${{ github.event.pull_request.head.repo.full_name == github.repository && vars.ARKGRAM_RUNNER_LABEL || 'ubuntu-latest' }}
     env:
       NATIVE_TARGET: "arm64-v8a"
     steps:
@@ -19,42 +22,21 @@ jobs:
         with:
           fetch-depth: 1
           submodules: recursive
-      - name: Set up JDK
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
-      - name: Set up Android SDK Tools
-        uses: android-actions/setup-android@v4
-        with:
-          packages: "build-tools;36.0.0 ndk;27.2.12479018 ndk;28.2.13676358 platforms;android-36 platforms;android-37.0"
-      - name: Configure Android SDK Path
-        run: |
-          echo "sdk.dir=${ANDROID_HOME}" >> local.properties
-      - name: Modify Gradle JVM Args
-        run: |
-          MEMORY_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
-          MEMORY_GB=$((MEMORY_KB / 1024 / 1024))
-          echo "Detected memory size: ${MEMORY_GB}GB"
-          if [ $MEMORY_GB -ge 12 ]; then
-            sed -i '/^org\.gradle\.jvmargs=/d' gradle.properties
-            echo "org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=2G -XX:+UseParallelGC -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" >> gradle.properties
-          fi
-          cat gradle.properties
+      - uses: ./.github/actions/android-cache
       - name: Debug Build
+        env:
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+          DEBUG_BUILD: 'true'
         run: |
-          export LOCAL_PROPERTIES="${{ secrets.LOCAL_PROPERTIES }}"
-          export DEBUG_BUILD=true
           sed -i 's/signingConfig = signingConfigs.release//g' TMessagesProj/build.gradle
-          ./gradlew TMessagesProj:assembleDebug
-
-          APK=$(find TMessagesProj/build/outputs/apk -name '*arm64-v8a*.apk')
-          APK=$(dirname $APK)
-          echo "APK=$APK" >> $GITHUB_ENV
+          ./gradlew --build-cache TMessagesProj:assembleDebug
+      - name: Report compiler cache hits
+        if: always() && env.CCACHE_DIR != ''
+        run: ccache --show-stats | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7
         with:
           name: Debug
-          path: ${{ env.APK }}
+          path: TMessagesProj/build/outputs/apk/debug/*-arm64-v8a-debug.apk
+          if-no-files-found: error
+          compression-level: 0

@@ -1,4 +1,4 @@
-name: Release Build
+name: Release build
 
 on:
   push:
@@ -7,6 +7,8 @@ on:
     paths-ignore:
       - '**.md'
       - '.github/**'
+      - '!.github/actions/android-cache/**'
+      - '!.github/workflows/android-build.yml'
       - '!.github/workflows/release.yml'
   workflow_dispatch:
     inputs:
@@ -14,81 +16,28 @@ on:
         description: 'Skip Upload: Set to "y" to skip uploading the build.'
         required: false
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    name: Gradle Build
-    runs-on: ubuntu-latest
-    outputs:
-      build_timestamp: ${{ steps.release_build_step.outputs.build_timestamp }}
-    env:
-      NATIVE_TARGET: "universal"
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 1
-          submodules: recursive
-      - name: Set up JDK
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
-      - name: Set up Android SDK Tools
-        uses: android-actions/setup-android@v4
-        with:
-          packages: "build-tools;36.0.0 ndk;27.2.12479018 ndk;28.2.13676358 platforms;android-36 platforms;android-37.0"
-      - name: Install Native Build Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends --yes nasm
-      - name: Configure Android SDK Path
-        run: |
-          echo "sdk.dir=${ANDROID_HOME}" >> local.properties
-      - name: Restore signing keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "KEYSTORE_BASE64 secret is required"
-            exit 1
-          fi
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > TMessagesProj/release.keystore
-          chmod 600 TMessagesProj/release.keystore
-          test -s TMessagesProj/release.keystore
-      - name: Modify Gradle JVM Args
-        run: |
-          MEMORY_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
-          MEMORY_GB=$((MEMORY_KB / 1024 / 1024))
-          echo "Detected memory size: ${MEMORY_GB}GB"
-          if [ $MEMORY_GB -ge 12 ]; then
-            sed -i '/^org\.gradle\.jvmargs=/d' gradle.properties
-            echo "org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=2G -XX:+UseParallelGC -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" >> gradle.properties
-          fi
-          cat gradle.properties
-      - name: Release Build
-        id: release_build_step
-        env:
-          COMMIT_ID: ${{ github.event.head_commit.id || github.sha }}
-        run: |
-          export LOCAL_PROPERTIES="${{ secrets.LOCAL_PROPERTIES }}"
-          export BUILD_TIMESTAMP=$(date +%s)
-          echo "build_timestamp=$BUILD_TIMESTAMP" >> "$GITHUB_OUTPUT"
-          ./gradlew TMessagesProj:assembleRelease
-      - name: Upload arm64-v8a Artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: Release-arm64-v8a
-          path: TMessagesProj/build/outputs/apk/release/*-arm64-v8a.apk
-      - name: Upload universal Artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: Release-universal
-          path: TMessagesProj/build/outputs/apk/release/*-universal.apk
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'push' && 'push' || github.run_id }}
+      cancel-in-progress: true
+    uses: ./.github/workflows/android-build.yml
+    with:
+      variant: Release
+      universal: true
+    secrets:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+
   upload:
     name: Upload release
-    if: github.event.inputs.upload != 'y' && !contains(github.event.head_commit.message, '[skip upload]')
+    if: >-
+      needs.build.outputs.build_timestamp != '' &&
+      inputs.upload != 'y' &&
+      !contains(github.event.head_commit.message, '[skip upload]')
     runs-on: ubuntu-latest
     needs:
       - build
@@ -108,6 +57,7 @@ jobs:
       - name: Download Artifacts
         uses: actions/download-artifact@v8
         with:
+          pattern: Release-*
           path: artifacts
       - name: Set up Python
         uses: actions/setup-python@v7
