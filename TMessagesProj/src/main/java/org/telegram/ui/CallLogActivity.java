@@ -768,7 +768,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 		otherItem = menu.addItem(10, R.drawable.ic_ab_other);
 		otherItem.setContentDescription(getString(R.string.AccDescrMoreOptions));
 		otherItem.addSubItem(hide_calls_tab, R.drawable.msg_archive_hide, getString(R.string.HideCallTab));
-		otherItem.setSubItemShown(hide_calls_tab, getMessagesController().callsTabShown());
+		otherItem.setSubItemShown(hide_calls_tab, getMessagesController().callsTabShown() && !NaConfig.INSTANCE.getHideBottomNavigationBar().Bool());
 		otherItem.addSubItem(delete_all, R.drawable.msg_delete, getString(R.string.DeleteAllCalls))
 			.setColors(getThemedColor(Theme.key_text_RedRegular), getThemedColor(Theme.key_text_RedRegular));
 
@@ -1062,7 +1062,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 	public void onBecomeFullyVisible() {
 		super.onBecomeFullyVisible();
 
-		if (false && !hideCallTabsHintWasShown && getUserConfig().showCallsTab && MessagesController.getGlobalMainSettings().getInt("hidecallshint", 0) < 2) {
+		if (!hideCallTabsHintWasShown && !NaConfig.INSTANCE.getHideBottomNavigationBar().Bool() && getUserConfig().showCallsTab && MessagesController.getGlobalMainSettings().getInt("hidecallshint", 0) < 2) {
 			hideCallTabsHintView = new HintView2(getContext(), HintView2.DIRECTION_TOP);
 			hideCallTabsHintView.setDuration(3000);
 			hideCallTabsHintView.setJoint(1, -(12 + 13));
@@ -1894,7 +1894,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 		getUserConfig().setShowCallsTab(visible);
 		listView.adapter.update(true);
 		if (otherItem != null) {
-			otherItem.setSubItemShown(hide_calls_tab, getMessagesController().callsTabShown());
+			otherItem.setSubItemShown(hide_calls_tab, getMessagesController().callsTabShown() && !NaConfig.INSTANCE.getHideBottomNavigationBar().Bool());
 		}
 		NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.callTabsVisibleToggled);
 	}

@@ -50,13 +50,6 @@ public class RadioButtonCell extends LinearLayout {
         addView(textLayout, new LinearLayout.LayoutParams(-1, -2) {{
             weight = 1;
         }});
-        radioButton = new RadioButton(context);
-        radioButton.setSize(AndroidUtilities.dp(20));
-        if (dialog) {
-            ThemeBind.radioColors(radioButton, Theme.key_dialogRadioBackground, Theme.key_dialogRadioBackgroundChecked);
-        } else {
-            ThemeBind.radioColors(radioButton, Theme.key_radioBackground, Theme.key_radioBackgroundChecked);
-        }
 
         textView = new TextView(context);
         if (dialog) {
@@ -84,9 +77,9 @@ public class RadioButtonCell extends LinearLayout {
         radioButton = new RadioButton(context);
         radioButton.setSize(AndroidUtilities.dp(20));
         if (dialog) {
-            radioButton.setColor(Theme.getColor(Theme.key_dialogRadioBackground), Theme.getColor(Theme.key_dialogRadioBackgroundChecked));
+            ThemeBind.radioColors(radioButton, Theme.key_dialogRadioBackground, Theme.key_dialogRadioBackgroundChecked);
         } else {
-            radioButton.setColor(Theme.getColor(Theme.key_radioBackground), Theme.getColor(Theme.key_radioBackgroundChecked));
+            ThemeBind.radioColors(radioButton, Theme.key_radioBackground, Theme.key_radioBackgroundChecked);
         }
         addView(radioButton, LayoutHelper.createLinear(22, 22, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL,0,0,21,0));
 

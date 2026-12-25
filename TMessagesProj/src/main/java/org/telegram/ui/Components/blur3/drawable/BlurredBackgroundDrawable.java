@@ -386,26 +386,33 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         return this;
     }
 
+    // NagramX: the strokes on views are a local option: with them off the rim is built without the stroke widths,
+    // the outline of the color provider is kept
+    private boolean rimFromColorsStrokeEnabled = true;
+
     private GlassRim getRim() {
         if (rim != null) {
             return rim;
         }
-        if (rimFromColors == null) {
+        final boolean strokeEnabled = NaConfig.INSTANCE.getStrokeOnViews().Bool();
+        if (rimFromColors == null || rimFromColorsStrokeEnabled != strokeEnabled) {
+            rimFromColorsStrokeEnabled = strokeEnabled;
+            final float strokeWidthTop = strokeEnabled ? boundProps.strokeWidthTop : 0;
+            final float strokeWidthBottom = strokeEnabled ? boundProps.strokeWidthBottom : 0;
             rimFromColors = evenRim
                 ? GlassRim.evenOf(
-                    boundProps.strokeWidthTop, strokeColorTop,
-                    boundProps.strokeWidthBottom, strokeColorBottom,
+                    strokeWidthTop, strokeColorTop,
+                    strokeWidthBottom, strokeColorBottom,
                     outlineWidth, outlineColor)
                 : GlassRim.of(lightAngle,
-                    boundProps.strokeWidthTop, strokeColorTop,
-                    boundProps.strokeWidthBottom, strokeColorBottom,
+                    strokeWidthTop, strokeColorTop,
+                    strokeWidthBottom, strokeColorBottom,
                     outlineWidth, outlineColor);
         }
         return rimFromColors;
     }
 
     private void drawRim(Canvas canvas, float alpha) {
-        if (!NaConfig.INSTANCE.getStrokeOnViews().Bool()) return;
         final Rect r = boundProps.boundsWithPadding;
         if (boundProps.hasArrow()) {
             rimRenderer.drawPath(canvas, boundProps.path, boundProps.shapeKey, r.left, r.top, r.right, r.bottom, getRim(), alpha);

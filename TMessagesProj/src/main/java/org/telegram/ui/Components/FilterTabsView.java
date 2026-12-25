@@ -1827,7 +1827,8 @@ public class FilterTabsView extends FrameLayout {
             final int width = MeasureSpec.getSize(widthMeasureSpec) - listViewPaddingH * 2;
             int trueTabsWidth;
             Tab firstTab = findDefaultTab();
-            if (firstTab != null && !NekoConfig.hideAllTab.Bool()) {
+            boolean hasAllTab = firstTab != null && !NekoConfig.hideAllTab.Bool();
+            if (hasAllTab) {
                 firstTab.setTitle(LocaleController.getString(R.string.FilterAllChats), null, false);
                 int tabWidth = firstTab.getWidth(false);
                 firstTab.setTitle(allTabsWidth > width ? LocaleController.getString(R.string.FilterAllChatsShort) : LocaleController.getString(R.string.FilterAllChats), null, false);
@@ -1837,7 +1838,8 @@ public class FilterTabsView extends FrameLayout {
                 trueTabsWidth = allTabsWidth;
             }
             int prevWidth = additionalTabWidth;
-            additionalTabWidth = trueTabsWidth < width ? (width - trueTabsWidth) / tabs.size() : 0;
+            additionalTabWidth = !hasAllTab && extraTabWidth != 0
+                    ? extraTabWidth : Math.max(0, width - trueTabsWidth) / tabs.size();
             if (prevWidth != additionalTabWidth) {
                 ignoreLayout = true;
                 RecyclerView.ItemAnimator animator = listView.getItemAnimator();
