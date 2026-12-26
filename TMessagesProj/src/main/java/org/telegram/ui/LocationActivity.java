@@ -468,20 +468,11 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
                     openShareLiveLocation(false, 0);
                 } else if (id == get_directions) {
                     openDirections(null);
-                } else if ((id == map_list_menu_map || id == map_list_menu_satellite || id == map_list_menu_hybrid) && map != null) {
-                    pokeMapSnapshot();
-                    map.setMapType(id == map_list_menu_satellite ? IMapsProvider.MAP_TYPE_SATELLITE : id == map_list_menu_hybrid ? IMapsProvider.MAP_TYPE_HYBRID : IMapsProvider.MAP_TYPE_NORMAL);
                 }
             }
         });
 
         SimpleActionBarMenu menu = simpleActionBar.createMenu();
-        mapTypeButton = menu.addItem(0, R.drawable.msg_map_type);
-        final boolean osm = ApplicationLoader.getMapsProvider() instanceof OSMDroidMapsProvider;
-        mapTypeButton.addSubItem(map_list_menu_map, R.drawable.msg_map, osm ? "Standard OSM" : getString(R.string.Map));
-        mapTypeButton.addSubItem(map_list_menu_satellite, osm ? R.drawable.msg_map : R.drawable.msg_satellite, osm ? "Wikimedia" : getString(R.string.Satellite));
-        mapTypeButton.addSubItem(map_list_menu_hybrid, osm ? R.drawable.msg_map : R.drawable.msg_hybrid, osm ? "Carto Dark" : getString(R.string.Hybrid));
-        mapTypeButton.setContentDescription(getString(R.string.AccDescrMoreOptions));
         if (chatLocation != null) {
             simpleActionBar.setTitle(getString(R.string.ChatLocation));
         } else if (messageObject != null) {
@@ -625,6 +616,42 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
             final int vertical = Math.max(0, (dp(MAP_BUTTON_DP) - (metrics.descent - metrics.ascent)) / 2);
             titleView.setPadding(dp(18), vertical, dp(18), vertical);
         }
+
+        // NagramX: the map's type menu, with the tiles the OSM provider has in place of the stock ones
+        mapTypeButton = new ActionBarMenuItem(context, null, 0, getThemedColor(Theme.key_location_actionIcon), getResourceProvider());
+        mapTypeButton.setClickable(true);
+        mapTypeButton.setSubMenuOpenSide(2);
+        mapTypeButton.setAdditionalXOffset(dp(10));
+        mapTypeButton.setAdditionalYOffset(-dp(10));
+        if (ApplicationLoader.getMapsProvider() instanceof OSMDroidMapsProvider) {
+            mapTypeButton.addSubItem(map_list_menu_map, R.drawable.msg_map, "Standard OSM", getResourceProvider());
+            mapTypeButton.addSubItem(map_list_menu_satellite, R.drawable.msg_map, "Wikimedia", getResourceProvider());
+            mapTypeButton.addSubItem(map_list_menu_hybrid, R.drawable.msg_map, "Carto Dark", getResourceProvider());
+        } else {
+            mapTypeButton.addSubItem(map_list_menu_map, R.drawable.msg_map, getString(R.string.Map), getResourceProvider());
+            mapTypeButton.addSubItem(map_list_menu_satellite, R.drawable.msg_satellite, getString(R.string.Satellite), getResourceProvider());
+            mapTypeButton.addSubItem(map_list_menu_hybrid, R.drawable.msg_hybrid, getString(R.string.Hybrid), getResourceProvider());
+        }
+        mapTypeButton.setContentDescription(getString(R.string.AccDescrMoreOptions));
+        // in the row of the header's glass buttons, on the left of the proximity button
+        setMapButtonGlass(mapTypeButton);
+        mapTypeButton.setIcon(R.drawable.msg_map_type);
+        mapTopButtons.addView(mapTypeButton, LayoutHelper.createFrame(mapButtonSize, mapButtonSize, Gravity.LEFT | Gravity.TOP));
+        mapTypeButton.setOnClickListener(v -> mapTypeButton.toggleSubMenu());
+        mapTypeButton.setDelegate(id -> {
+            if (map == null) {
+                return;
+            }
+            // the glass shows a copy of the map's surface: the copy goes stale together with the tiles
+            pokeMapSnapshot();
+            if (id == map_list_menu_map) {
+                map.setMapType(IMapsProvider.MAP_TYPE_NORMAL);
+            } else if (id == map_list_menu_satellite) {
+                map.setMapType(IMapsProvider.MAP_TYPE_SATELLITE);
+            } else if (id == map_list_menu_hybrid) {
+                map.setMapType(IMapsProvider.MAP_TYPE_HYBRID);
+            }
+        });
         if (ApplicationLoader.getMapsProvider() instanceof OSMDroidMapsProvider) {
             mapViewClip.addView(getAttributionOverlay(context), LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.BOTTOM, LocaleController.isRTL ? 0 : 4, 0, LocaleController.isRTL ? 4 : 0, 20));
         }

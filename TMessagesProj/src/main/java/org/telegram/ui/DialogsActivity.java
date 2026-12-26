@@ -8956,9 +8956,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             unpinItem.setMinimumWidth(160);
             unpinItem.setOnClickListener(e -> {
                 finishPreviewFragment();
-                AndroidUtilities.runOnUIThread(() -> {
+                final boolean unpin = isDialogPinned(dialog);
+                Runnable applyPin = () -> {
+                    if (getParentActivity() == null || viewPages == null || isDialogPinned(dialog) != unpin) {
+                        return;
+                    }
                     int minPinnedNum = Integer.MAX_VALUE;
-                    if (filter != null && isDialogPinned(dialog)) {
+                    if (filter != null && unpin) {
                         for (int c = 0, N = filter.pinnedDialogs.size(); c < N; c++) {
                             minPinnedNum = Math.min(minPinnedNum, filter.pinnedDialogs.valueAt(c));
                         }
@@ -8972,7 +8976,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     if (undoView == null) {
                         return;
                     }
-                    if (!isDialogPinned(dialog)) {
+                    if (!unpin) {
                         pinDialog(dialogId, true, filter, minPinnedNum, true);
                         undoView.showWithAction(0, UndoView.ACTION_PIN_DIALOGS, 1, 1600, null, null);
                         if (filter != null) {
@@ -9001,7 +9005,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         }
                     }
                     updateVisibleRows(MessagesController.UPDATE_MASK_REORDER | MessagesController.UPDATE_MASK_CHECK);
-
+                };
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (unpin && NekoConfig.confirmUnpin.Bool()) {
+                        confirmUnpin(applyPin);
+                    } else {
+                        applyPin.run();
+                    }
                 }, 100);
             });
             previewMenu[0].addView(unpinItem);
@@ -9525,6 +9535,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         return dialog.pinned;
     }
 
+    private void confirmUnpin(Runnable onConfirm) {
+        if (getParentActivity() != null) {
+            AlertsCreator.showSimpleConfirmAlert(this, getString(R.string.DialogUnpin),
+                    getString(R.string.AreYouSure), getString(R.string.DialogUnpin), false, onConfirm);
+        }
+    }
+
     private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int action, boolean alert, boolean longPress) {
         performSelectedDialogsAction(selectedDialogs, action, alert, longPress, null);
     }
@@ -9570,6 +9587,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
             }
             hideActionMode(false);
+            return;
+        } else if ((action == pin || action == pin2) && canPinCount == 0 && alert && NekoConfig.confirmUnpin.Bool()) {
+            ArrayList<Long> dialogsToUnpin = new ArrayList<>(selectedDialogs);
+            confirmUnpin(() -> {
+                if (canPinCount == 0 && viewPages != null) {
+                    performSelectedDialogsAction(dialogsToUnpin, action, false, longPress, dialogsIdsToRevoke);
+                }
+            });
             return;
         } else if ((action == pin || action == pin2) && canPinCount != 0) {
             int pinnedCount = 0;

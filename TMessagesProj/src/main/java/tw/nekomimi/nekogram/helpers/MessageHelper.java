@@ -1293,14 +1293,14 @@ public class MessageHelper extends BaseController {
         }
         SendMessageChatArguments sendMessageChatArguments = createSendMessageChatArguments(quickReplyShortcut, quickReplyShortcutId);
         CharSequence caption = ChatActivity.getMessageCaption(messageObject, messageGroup, null);
-        if (caption == null && (messageObject.type == 0 || messageObject.isAnimatedEmoji())) {
+        if (caption == null && (messageObject.type == MessageObject.TYPE_TEXT || messageObject.isAnimatedEmoji())) {
             caption = ChatActivity.getMessageContent(messageObject, 0, false);
         }
         if ((messageObject.isSticker() || messageObject.isAnimatedSticker()) && messageObject.getDocument() != null) {
             SendMessagesHelper.getInstance(currentAccount).sendSticker(messageObject.getDocument(), null, targetDialogId, null, null, replyTo, replyToTopMsg, null, quote, null, notify, scheduleDate, 0, false, null, sendMessageChatArguments, payStars, monoForumPeerId, suggestionParams);
             return true;
         }
-        String path = getPathToMessage(messageObject, currentAccount);
+        String path = messageObject.isWebpage() ? null : getPathToMessage(messageObject, currentAccount);
         if (!TextUtils.isEmpty(path)) {
             ArrayList<TLRPC.MessageEntity> entities = caption != null ? messageObject.messageOwner.entities : null;
             if (messageObject.isRoundVideo()) {
@@ -1321,8 +1321,11 @@ public class MessageHelper extends BaseController {
                 return true;
             }
         }
-        if (caption != null && (messageObject.type == 0 || messageObject.isAnimatedEmoji()) && !TextUtils.isEmpty(caption)) {
-            SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(caption.toString(), targetDialogId, replyTo, replyToTopMsg, null, false, messageObject.messageOwner.entities, null, null, notify, scheduleDate, 0, null, false);
+        if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.isAnimatedEmoji()) && !TextUtils.isEmpty(caption)) {
+            TLRPC.Chat targetChat = messageObject.isWebpage() && DialogObject.isChatDialog(targetDialogId)
+                    ? getMessagesController().getChat(-targetDialogId) : null;
+            SendMessagesHelper.SendMessageParams params = createTextCopyParams(messageObject, caption.toString(), targetDialogId,
+                    replyTo, replyToTopMsg, notify, scheduleDate, targetChat == null || ChatObject.canSendEmbed(targetChat));
             params.sendMessageChatArguments = sendMessageChatArguments;
             params.payStars = payStars;
             params.monoForumPeer = monoForumPeerId;
@@ -1333,6 +1336,27 @@ public class MessageHelper extends BaseController {
         return false;
     }
 
+    static SendMessagesHelper.SendMessageParams createTextCopyParams(MessageObject message, String text, long targetDialogId,
+            MessageObject replyTo, MessageObject replyToTopMsg, boolean notify, int scheduleDate, boolean allowPreview) {
+        TLRPC.TL_messageMediaWebPage preview = allowPreview
+                ? MessageObject.getMedia(message.messageOwner, TLRPC.TL_messageMediaWebPage.class) : null;
+        TLRPC.WebPage page = preview != null ? preview.webpage : null;
+        if (page instanceof TLRPC.TL_webPageEmpty) {
+            page = null;
+        }
+        SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(text, targetDialogId, replyTo,
+                replyToTopMsg, page, page != null, message.messageOwner.entities, null, null, notify, scheduleDate, 0, null, false);
+        if (page != null) {
+            params.invert_media = message.messageOwner.invert_media;
+            if (page instanceof TLRPC.TL_webPage && page.url != null && !page.url.isEmpty()) {
+                params.mediaWebPage = new TLRPC.TL_messageMediaWebPage();
+                params.mediaWebPage.webpage = page;
+                params.mediaWebPage.force_large_media = preview.force_large_media;
+                params.mediaWebPage.force_small_media = preview.force_small_media;
+            }
+        }
+        return params;
+    }
 
     public boolean sendMessagesAsCopy(ArrayList<MessageObject> messages, long targetDialogId, MessageObject replyTo, MessageObject replyToTopMsg, ChatActivity.ReplyQuote quote, boolean notify, int scheduleDate, int mode, String quickReplyShortcut, int quickReplyShortcutId, long payStars, long monoForumPeerId, MessageSuggestionParams suggestionParams) {
         if (messages == null || messages.isEmpty()) {
@@ -1343,7 +1367,8 @@ public class MessageHelper extends BaseController {
         }
         for (int i = 0; i < messages.size(); i++) {
             MessageObject messageObject = messages.get(i);
-            boolean needsFile = messageObject != null && messageObject.messageOwner != null && !messageObject.isSticker() && !messageObject.isAnimatedSticker() && !messageObject.isAnimatedEmoji() &&
+            // A web page can report isPhoto()/isVideo() for its preview, even on a text message.
+            boolean needsFile = !messageObject.isWebpage() && !messageObject.isSticker() && !messageObject.isAnimatedSticker() && !messageObject.isAnimatedEmoji() &&
                     (messageObject.isPhoto() || messageObject.isVideo() || messageObject.isRoundVideo() || messageObject.getDocument() != null);
             if (needsFile && TextUtils.isEmpty(getPathToMessage(messageObject, currentAccount))) {
                 return false;
@@ -1356,7 +1381,7 @@ public class MessageHelper extends BaseController {
 
         for (int i = 0; i < messages.size(); i++) {
             MessageObject messageObject = messages.get(i);
-            boolean batchMedia = messageObject != null && messageObject.messageOwner != null && !messageObject.isRoundVideo() && (messageObject.isPhoto() || messageObject.isVideo());
+            boolean batchMedia = !messageObject.isWebpage() && !messageObject.isRoundVideo() && (messageObject.isPhoto() || messageObject.isVideo());
             if (batchMedia) {
                 String path = getPathToMessage(messageObject, currentAccount);
                 long groupId = messageObject.getGroupIdForUse();

@@ -507,9 +507,12 @@ public class SessionCell extends FrameLayout {
         this.globalGradient = globalGradient;
         showStub = true;
 
-        Drawable iconDrawable = ContextCompat.getDrawable(ApplicationLoader.applicationContext, R.drawable.notification).mutate();
-        iconDrawable.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_avatar_text), PorterDuff.Mode.SRC_IN));
-        CombinedDrawable combinedDrawable = new CombinedDrawable(Theme.createCircleDrawable(AndroidUtilities.dp(42), Theme.getColor(Theme.key_avatar_backgroundBlue)), iconDrawable);
+        final TLRPC.TL_authorization auth = new TLRPC.TL_authorization();
+        auth.platform = "android";
+        auth.device_model = (android.os.Build.MANUFACTURER + android.os.Build.MODEL);
+        // NagramX/Arkgram: this app_name keeps the local brand icon + blue gradient from createDrawable()
+        auth.app_name = getString(R.string.AppName);
+        CombinedDrawable combinedDrawable = createDrawable(42, auth);
         if (placeholderImageView != null) {
             placeholderImageView.setImageDrawable(combinedDrawable);
         } else {

@@ -1,0 +1,22 @@
+name: Compile check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    name: Kotlin + Java
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NATIVE_TARGET: arm64-v8a
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/android-cache
+      - name: Compile staging without packaging or signing
+        run: ./gradlew --build-cache :TMessagesProj:compileStagingKotlin :TMessagesProj:compileStagingJavaWithJavac
