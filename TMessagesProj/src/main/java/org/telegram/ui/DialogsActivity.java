@@ -11790,6 +11790,21 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         delegate = dialogsActivityDelegate;
     }
 
+    public boolean ensureCopyMedia(ArrayList<MessageObject> messages, ArrayList<MessagesStorage.TopicKey> dids,
+            CharSequence message, boolean param, boolean notify, int scheduleDate, int scheduleRepeatPeriod, TopicsFragment topicsFragment) {
+        // Keep the picker and its delegate alive while downloading. Recheck the selection and send permissions on resume.
+        final DialogsActivityDelegate original = delegate;
+        final String comment = message == null ? null : message.toString();
+        return getMessageHelper().ensureCopyMedia(this, messages, () -> {
+            if (isFinished || isFinishing() || original == null || delegate != original) {
+                return;
+            }
+            if (original.didSelectDialogs(this, dids, comment, param, notify, scheduleDate, scheduleRepeatPeriod, topicsFragment) && resetDelegate) {
+                delegate = null;
+            }
+        });
+    }
+
     public void setSharedMedia(ArrayList<MediaController.PhotoEntry> entries, CharSequence initialCaption) {
         if (entries == null || entries.isEmpty()) {
             sharedMediaEntries = null;

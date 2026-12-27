@@ -5292,10 +5292,15 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                             fmessages.add(selectedFiles[a].get(id1));
                         }
                     }
-                    selectedFiles[a].clear();
                 }
                 boolean forwardAsCopy = id == forward_noquote
                     && profileActivity.getMessageHelper().shouldSendMessagesAsCopy(fmessages, dialog_id);
+                if (forwardAsCopy && !fragment1.ensureCopyMedia(fmessages, dids, message, param, notify, scheduleDate, scheduleRepeatPeriod, topicsFragment)) {
+                    return false;
+                }
+                for (int a = 1; a >= 0; a--) {
+                    selectedFiles[a].clear();
+                }
                 cantDeleteMessagesCount = 0;
                 showActionMode(false);
                 if (savedDialogsAdapter != null) {
@@ -5311,7 +5316,9 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                         }
                         if (forwardAsCopy) {
                             if (!profileActivity.getMessageHelper().sendMessagesAsCopy(fmessages, did, null, null, null, true, 0, ChatActivity.MODE_DEFAULT, null, 0, 0, 0, null)) {
+                                fragment1.finishFragment();
                                 BulletinFactory.of(profileActivity).createErrorBulletin(getString(R.string.PleaseDownload)).show();
+                                return true;
                             }
                         } else {
                             profileActivity.getSendMessagesHelper().sendMessage(fmessages, did, id == forward_noquote, false, true, 0, 0);
