@@ -37968,6 +37968,9 @@ public class ChatActivity extends BaseFragment implements
             }
         }
 
+        if (forwardAsCopy && !fragment.ensureCopyMedia(fmessages, dids, message, param, notify, scheduleDate, scheduleRepeatPeriod, topicsFragment)) {
+            return false;
+        }
         if (!fragment.isQuote && (dids.size() > 1 || dids.get(0).dialogId == getUserConfig().getClientUserId() || message != null || scheduleDate != 0 || !notify)) {
             return !AlertsCreator.ensurePaidMessagesMultiConfirmationTopicKeys(currentAccount, dids, fmessages.size() + (TextUtils.isEmpty(message) ? 0 : 1), prices -> {
                 if (fragment.resetDelegate) {
@@ -38002,7 +38005,9 @@ public class ChatActivity extends BaseFragment implements
                     }
                     if (forwardAsCopy) {
                         if (!getMessageHelper().sendMessagesAsCopy(fmessages, did, null, null, null, notify, scheduleDate, chatMode, quickReplyShortcut, getQuickReplyId(), price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams())) {
+                            fragment.finishFragment();
                             BulletinFactory.of(this).createErrorBulletin(getString(R.string.PleaseDownload), themeDelegate).show();
+                            return;
                         }
                     } else {
                         forwardMessages(fmessages, noForwardQuote, noForwardCaption, notify, scheduleDate, did, price == null ? 0 : price);

@@ -8818,6 +8818,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         DialogsActivity fragment = new DialogsActivity(args);
         final ChatActivity parentChatActivityFinal = parentChatActivity;
         fragment.setDelegate((fragment1, dids, message, param, notify, scheduleDate, scheduleRepeatPeriod, topicsFragment) -> {
+            if (forwardAsCopy && !fragment1.ensureCopyMedia(fmessages, dids, message, param, notify, scheduleDate, scheduleRepeatPeriod, topicsFragment)) {
+                return false;
+            }
             if (dids.size() > 1 || dids.get(0).dialogId == UserConfig.getInstance(currentAccount).getClientUserId() || message != null) {
                 for (int a = 0; a < dids.size(); a++) {
                     long did = dids.get(a).dialogId;
@@ -8826,7 +8829,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     }
                     if (forwardAsCopy) {
                         if (!MessageHelper.getInstance(currentAccount).sendMessagesAsCopy(fmessages, did, null, null, null, notify, scheduleDate, ChatActivity.MODE_DEFAULT, null, 0, 0, 0, null)) {
-                            BulletinFactory.of(containerView, resourcesProvider).createErrorBulletin(getString(R.string.PleaseDownload)).show();
+                            BulletinFactory.of(fragment1).createErrorBulletin(getString(R.string.PleaseDownload)).show();
+                            return false;
                         }
                     } else {
                         SendMessagesHelper.getInstance(currentAccount).sendMessage(fmessages, did, noQuote, false, notify, scheduleDate, 0);

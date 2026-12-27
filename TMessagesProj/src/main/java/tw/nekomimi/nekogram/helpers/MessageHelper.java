@@ -41,6 +41,7 @@ import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.LanguageDetector;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaController;
@@ -83,6 +84,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
@@ -1300,7 +1302,7 @@ public class MessageHelper extends BaseController {
             SendMessagesHelper.getInstance(currentAccount).sendSticker(messageObject.getDocument(), null, targetDialogId, null, null, replyTo, replyToTopMsg, null, quote, null, notify, scheduleDate, 0, false, null, sendMessageChatArguments, payStars, monoForumPeerId, suggestionParams);
             return true;
         }
-        String path = messageObject.isWebpage() ? null : getPathToMessage(messageObject, currentAccount);
+        String path = messageObject.isWebpage() ? null : getCopyFilePath(messageObject);
         if (!TextUtils.isEmpty(path)) {
             ArrayList<TLRPC.MessageEntity> entities = caption != null ? messageObject.messageOwner.entities : null;
             if (messageObject.isRoundVideo()) {
@@ -1358,23 +1360,101 @@ public class MessageHelper extends BaseController {
         return params;
     }
 
-    public boolean sendMessagesAsCopy(ArrayList<MessageObject> messages, long targetDialogId, MessageObject replyTo, MessageObject replyToTopMsg, ChatActivity.ReplyQuote quote, boolean notify, int scheduleDate, int mode, String quickReplyShortcut, int quickReplyShortcutId, long payStars, long monoForumPeerId, MessageSuggestionParams suggestionParams) {
-        if (messages == null || messages.isEmpty()) {
-            return false;
-        }
-        if (!canSendMessagesAsCopy(messages)) {
-            return false;
-        }
-        for (int i = 0; i < messages.size(); i++) {
-            MessageObject messageObject = messages.get(i);
-            // A web page can report isPhoto()/isVideo() for its preview, even on a text message.
-            boolean needsFile = !messageObject.isWebpage() && !messageObject.isSticker() && !messageObject.isAnimatedSticker() && !messageObject.isAnimatedEmoji() &&
-                    (messageObject.isPhoto() || messageObject.isVideo() || messageObject.isRoundVideo() || messageObject.getDocument() != null);
-            if (needsFile && TextUtils.isEmpty(getPathToMessage(messageObject, currentAccount))) {
-                return false;
+    String getCopyFilePath(MessageObject message) {
+        String path = getPathToMessage(message, currentAccount);
+        if (path == null && message.isPhoto()) {
+            // A download already started by the viewer can finish in the cache instead of the media directory.
+            File cached = getFileLoader().getPathToMessage(message.messageOwner, true, true);
+            if (cached.isFile()) {
+                return cached.getAbsolutePath();
             }
         }
-        boolean sentAny = false;
+        return path;
+    }
+
+    private boolean missingCopyFile(MessageObject message) {
+        // Web page previews can report isPhoto()/isVideo(), but are sent with the text.
+        return !message.isWebpage() && !message.isSticker() && !message.isAnimatedSticker() && !message.isAnimatedEmoji()
+                && (message.isPhoto() || message.isVideo() || message.isRoundVideo() || message.getDocument() != null)
+                && getCopyFilePath(message) == null;
+    }
+
+    /** Returns true if ready now. Otherwise resumes the selection only after every file is available. */
+    public boolean ensureCopyMedia(BaseFragment fragment, List<MessageObject> messages, Runnable resume) {
+        ArrayList<MessageObject> missing = new ArrayList<>();
+        for (MessageObject message : messages) {
+            if (missingCopyFile(message)) {
+                missing.add(message);
+            }
+        }
+        if (missing.isEmpty()) {
+            return true;
+        }
+        downloadCopyMedia(fragment, missing, () -> {
+            if (messages.stream().anyMatch(this::missingCopyFile)) {
+                showCopyDownloadError(fragment);
+            } else {
+                resume.run();
+            }
+        });
+        return false;
+    }
+
+    void showCopyDownloadError(BaseFragment fragment) {
+        BulletinFactory.of(fragment).createErrorBulletin(getString(R.string.PleaseDownload)).show();
+    }
+
+    void downloadCopyMedia(BaseFragment fragment, List<MessageObject> missing, Runnable onReady) {
+        LinkedHashMap<String, Runnable> pending = new LinkedHashMap<>();
+        for (MessageObject message : missing) {
+            ImageLocation location;
+            if (message.isPhoto()) {
+                // Match FileLoader.getPathToMessage, including the high-resolution size and stripped thumbnail exclusion.
+                TLRPC.Photo photo = message.getPhoto();
+                TLRPC.PhotoSize size = photo == null ? null : FileLoader.getClosestPhotoSizeWithSize(
+                        photo.sizes, AndroidUtilities.getPhotoSize(true), false, null, true);
+                location = size == null || size.location == null || size.location instanceof TLRPC.TL_fileLocationUnavailable
+                        ? null : ImageLocation.getForPhoto(size, photo);
+            } else {
+                location = ImageLocation.getForDocument(message.getDocument());
+            }
+            String name = location == null ? null : FileLoader.getAttachFileName(
+                    location.location != null ? location.location : location.document);
+            if (TextUtils.isEmpty(name) || name.startsWith("0_0") || name.contains(String.valueOf(Integer.MIN_VALUE))) {
+                showCopyDownloadError(fragment);
+                return;
+            }
+            pending.putIfAbsent(name, () -> getFileLoader().loadFile(location, message, null, FileLoader.PRIORITY_NORMAL_UP, 0));
+        }
+
+        AlertDialog progress = new AlertDialog(fragment.getContext(), AlertDialog.ALERT_TYPE_SPINNER, fragment.getResourceProvider());
+        NotificationCenter.ObserversGroup observers = getNotificationCenter().createObserversGroup((id, account, args) -> {
+            if (progress.isDismissed() || pending.remove((String) args[0]) == null) {
+                return;
+            }
+            if (id == NotificationCenter.fileLoadFailed) {
+                progress.dismiss();
+                showCopyDownloadError(fragment);
+            } else if (pending.isEmpty()) {
+                progress.dismiss();
+                onReady.run();
+            }
+        });
+        // Closing the dialog abandons the forward, without cancelling files shared with other downloads.
+        if (fragment.showDialog(progress, dialog -> observers.removeAllObservers()) == null || !progress.isShowing()) {
+            showCopyDownloadError(fragment);
+            return;
+        }
+        observers.add(NotificationCenter.fileLoaded).add(NotificationCenter.fileLoadFailed);
+        for (Runnable download : pending.values()) {
+            download.run();
+        }
+    }
+
+    public boolean sendMessagesAsCopy(ArrayList<MessageObject> messages, long targetDialogId, MessageObject replyTo, MessageObject replyToTopMsg, ChatActivity.ReplyQuote quote, boolean notify, int scheduleDate, int mode, String quickReplyShortcut, int quickReplyShortcutId, long payStars, long monoForumPeerId, MessageSuggestionParams suggestionParams) {
+        if (!canSendMessagesAsCopy(messages) || messages.stream().anyMatch(this::missingCopyFile)) {
+            return false;
+        }
         long currentGroupId = 0;
         boolean currentInvertMedia = false;
         ArrayList<SendMessagesHelper.SendingMediaInfo> media = null;
@@ -1383,12 +1463,14 @@ public class MessageHelper extends BaseController {
             MessageObject messageObject = messages.get(i);
             boolean batchMedia = !messageObject.isWebpage() && !messageObject.isRoundVideo() && (messageObject.isPhoto() || messageObject.isVideo());
             if (batchMedia) {
-                String path = getPathToMessage(messageObject, currentAccount);
+                String path = getCopyFilePath(messageObject);
+                if (path == null) {
+                    return false;
+                }
                 long groupId = messageObject.getGroupIdForUse();
                 boolean invertMedia = messageObject.messageOwner.invert_media;
                 if (media != null && (groupId == 0 || groupId != currentGroupId || invertMedia != currentInvertMedia)) {
                     flushSendingMedia(media, targetDialogId, replyTo, replyToTopMsg, quote, notify, scheduleDate, mode, quickReplyShortcut, quickReplyShortcutId, currentInvertMedia, payStars, monoForumPeerId, suggestionParams);
-                    sentAny = true;
                     media = null;
                 }
                 if (media == null) {
@@ -1402,20 +1484,18 @@ public class MessageHelper extends BaseController {
             } else {
                 if (media != null) {
                     flushSendingMedia(media, targetDialogId, replyTo, replyToTopMsg, quote, notify, scheduleDate, mode, quickReplyShortcut, quickReplyShortcutId, currentInvertMedia, payStars, monoForumPeerId, suggestionParams);
-                    sentAny = true;
                     media = null;
                     currentGroupId = 0;
                 }
-                if (sendMessageAsCopy(messageObject, null, targetDialogId, replyTo, replyToTopMsg, quote, notify, scheduleDate, mode, quickReplyShortcut, quickReplyShortcutId, payStars, monoForumPeerId, suggestionParams)) {
-                    sentAny = true;
+                if (!sendMessageAsCopy(messageObject, null, targetDialogId, replyTo, replyToTopMsg, quote, notify, scheduleDate, mode, quickReplyShortcut, quickReplyShortcutId, payStars, monoForumPeerId, suggestionParams)) {
+                    return false;
                 }
             }
         }
         if (media != null) {
             flushSendingMedia(media, targetDialogId, replyTo, replyToTopMsg, quote, notify, scheduleDate, mode, quickReplyShortcut, quickReplyShortcutId, currentInvertMedia, payStars, monoForumPeerId, suggestionParams);
-            sentAny = true;
         }
-        return sentAny;
+        return true;
     }
 
     public boolean canSendMessageAsCopy(MessageObject messageObject, MessageObject.GroupedMessages messageGroup) {
