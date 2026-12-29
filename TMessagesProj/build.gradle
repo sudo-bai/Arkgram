@@ -131,6 +131,7 @@ android {
     defaultConfig {
         versionName verName
         versionCode verCode
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
 
         // obtain your own keys at https://core.telegram.org/api/obtaining_api_id
         def appId = '6'
@@ -302,6 +303,7 @@ configurations.configureEach {
 
 dependencies {
     testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
 
     // official
     implementation 'androidx.core:core-ktx:1.19.0'
